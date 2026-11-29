@@ -48,8 +48,18 @@ html_content = f'''<!DOCTYPE html>
     </script>
 
     <style>
+        :root {{
+            --cv-bg: #080808;
+            --cv-accent: #FFC928;
+        }}
+        html {{
+            -webkit-overflow-scrolling: touch;
+        }}
+        body.theme-oled {{ --cv-bg: #000000; --cv-accent: #FFC928; }}
+        body.theme-midnight {{ --cv-bg: #060b16; --cv-accent: #38BDF8; }}
+        body.theme-crimson {{ --cv-bg: #100608; --cv-accent: #FB7185; }}
         body {{
-            background-color: #080808;
+            background-color: var(--cv-bg);
             color: #FFFFFF;
             font-family: 'Plus Jakarta Sans', sans-serif;
             overflow-x: hidden;
@@ -61,41 +71,83 @@ html_content = f'''<!DOCTYPE html>
             -ms-overflow-style: none;
             scrollbar-width: none;
         }}
+        /* Lightweight opaque fallback by default (zero GPU blur cost on mobile/low-end) */
         .glass-panel {{
-            background: rgba(18, 18, 18, 0.75);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            background: rgba(16, 16, 20, 0.94);
+        }}
+        @media (min-width: 1024px) {{
+            .glass-panel {{
+                background: rgba(18, 18, 22, 0.84);
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+            }}
+        }}
+        .card-surface {{
+            background-color: #131317;
         }}
         .gold-glow {{
-            box-shadow: 0 0 25px rgba(255, 201, 40, 0.25);
+            box-shadow: 0 0 18px rgba(255, 201, 40, 0.22);
+        }}
+        .shelf-row {{
+            content-visibility: auto;
+            contain-intrinsic-size: auto 340px;
+        }}
+        .shelf-track {{
+            overscroll-behavior-x: contain;
+            -webkit-overflow-scrolling: touch;
         }}
         .movie-card {{
-            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            contain: layout style paint;
+            transition: transform 0.16s ease-out;
         }}
-        .movie-card:hover {{
-            transform: translateY(-6px) scale(1.02);
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.8), 0 0 15px rgba(255, 201, 40, 0.2);
-            border-color: rgba(255, 201, 40, 0.4);
+        #catalogGrid > .movie-card {{
+            content-visibility: auto;
+            contain-intrinsic-size: 200px 330px;
+        }}
+        @media (hover: hover) and (pointer: fine) {{
+            .movie-card:hover {{
+                transform: translateY(-4px);
+                border-color: rgba(255, 201, 40, 0.45);
+            }}
+        }}
+        body.lite-mode *, body.lite-mode *::before, body.lite-mode *::after {{
+            animation: none !important;
+            transition-duration: 0s !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }}
+        body.lite-mode .glass-panel {{
+            background: #121215 !important;
+        }}
+        body.lite-mode .gold-glow {{
+            box-shadow: none !important;
         }}
     </style>
 </head>
-<body class="selection:bg-brand-gold selection:text-black">
+<body class="selection:bg-brand-gold selection:text-black pb-16 lg:pb-0">
 
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 flex items-center gap-3 px-5 py-3 rounded-xl glass-panel border border-brand-gold/30 shadow-2xl">
-        <i id="toastIcon" class="fa-solid fa-circle-check text-brand-gold text-lg"></i>
-        <span id="toastMsg" class="text-sm font-medium text-white">Action successful</span>
+    <!-- Toast Notification with Optional Undo -->
+    <div id="toast" class="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-[70] transform translate-y-24 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-3 px-5 py-3 rounded-xl glass-panel border border-brand-gold/30 shadow-2xl max-w-sm">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-brand-gold text-lg shrink-0"></i>
+        <span id="toastMsg" class="text-xs sm:text-sm font-medium text-white flex-1">Action successful</span>
+        <button id="toastUndoBtn" onclick="runToastUndo()" class="hidden px-2 py-0.5 rounded bg-brand-gold text-black text-[11px] font-extrabold shrink-0">Undo</button>
     </div>
+
+    <!-- Floating Scroll To Top -->
+    <button id="scrollTopBtn" onclick="window.scrollTo({{top:0,behavior:'smooth'}})" title="Back to top"
+            class="hidden fixed bottom-20 lg:bottom-6 left-4 sm:left-6 z-40 w-10 h-10 rounded-full bg-brand-gold text-black shadow-xl hover:scale-110 transition flex items-center justify-center font-bold">
+        <i class="fa-solid fa-arrow-up text-sm"></i>
+    </button>
 
     <!-- ========================================== -->
     <!-- SECTION 1: CINEVIBE CINEMATIC LANDING PAGE -->
     <!-- ========================================== -->
     <div id="landingPage" class="relative min-h-screen flex flex-col justify-between overflow-hidden bg-brand-black transition-opacity duration-700">
-        <div class="absolute inset-0 bg-cover bg-center opacity-30 scale-105 transition-transform duration-10000 ease-out" 
-             style="background-image: url('https://images.weserv.nl/?url=image.tmdb.org/t/p/original/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg');">
+        <div class="absolute inset-0 bg-cover bg-center opacity-30 scale-105 transition-transform duration-1000 ease-out" 
+             style="background-image: url('https://images.weserv.nl/?url=image.tmdb.org/t/p/original/nb3xI8XI3w4pMVZ38VijbsyBqP4.jpg');">
         </div>
         <div class="absolute inset-0 bg-gradient-to-t from-brand-black via-brand-black/80 to-transparent"></div>
-        <div class="absolute inset-0 bg-radial from-brand-gold/10 via-transparent to-transparent"></div>
+        <div class="absolute inset-0 bg-gradient-to-br from-brand-gold/10 via-transparent to-transparent"></div>
 
         <!-- Landing Navigation -->
         <header class="relative z-10 max-w-7xl mx-auto w-full px-6 py-6 flex items-center justify-between">
@@ -129,7 +181,7 @@ html_content = f'''<!DOCTYPE html>
             </h1>
             
             <p class="mt-6 text-sm sm:text-lg text-brand-muted max-w-2xl font-normal leading-relaxed">
-                Discover high-definition 4K UHD movies, trending K-Dramas, and action-packed anime with multi-socket turbo downloads powered by our local streaming engine.
+                Discover high-definition 4K UHD movies, trending K-Dramas, and action-packed anime with multi-socket turbo downloads powered by our cloud streaming engine.
             </p>
 
             <div class="mt-8 flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
@@ -183,12 +235,26 @@ html_content = f'''<!DOCTYPE html>
     <!-- ========================================== -->
     <div id="mainPlatform" class="hidden min-h-screen flex flex-col bg-brand-black">
         
+        <!-- Announcement & Quick Status Ticker -->
+        <div id="announcementBar" class="bg-gradient-to-r from-amber-500/15 via-brand-gold/10 to-amber-500/15 border-b border-brand-gold/20 px-4 py-1.5 text-[11px] flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar whitespace-nowrap">
+                <span class="px-1.5 py-0.5 rounded bg-brand-gold text-black font-black text-[9px] uppercase">LIVE</span>
+                <span id="liveStatsBanner" class="text-gray-200 font-medium">10,072+ Grouped Titles • 86,164+ Cloud Files • Episode-Wise Web Series • 144p–4K Streams</span>
+                <span id="networkHintBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-500/20 text-brand-gold font-bold cursor-pointer" onclick="toggleDataSaverMode()"></span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="pwaInstallBtn" onclick="triggerPwaInstall()" class="hidden px-2 py-0.5 rounded bg-brand-gold text-black font-bold text-[10px]">Install App</button>
+                <button onclick="openModal('helpModal')" class="text-brand-gold hover:underline hidden sm:inline">Download Guide</button>
+                <button onclick="document.getElementById('announcementBar').classList.add('hidden')" class="text-brand-muted hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+        </div>
+
         <!-- Top Sticky Header -->
-        <header class="sticky top-0 z-40 glass-panel border-b border-white/5 px-4 sm:px-8 py-3.5 transition">
-            <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+        <header class="sticky top-0 z-40 glass-panel border-b border-white/5 px-4 sm:px-8 py-3 transition">
+            <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
                 
                 <!-- Logo & Brand -->
-                <div class="flex items-center gap-3 cursor-pointer shrink-0" onclick="enterLandingPage()">
+                <div class="flex items-center gap-2.5 cursor-pointer shrink-0" onclick="enterLandingPage()">
                     <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-goldDark to-brand-gold flex items-center justify-center shadow-md shadow-brand-gold/20">
                         <i class="fa-solid fa-film text-brand-black text-sm"></i>
                     </div>
@@ -199,28 +265,48 @@ html_content = f'''<!DOCTYPE html>
                 </div>
 
                 <!-- Main Navigation Tabs -->
-                <nav class="hidden lg:flex items-center gap-1 text-xs font-semibold text-brand-muted">
-                    <button onclick="setCategory('')" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition nav-link active-nav text-brand-gold" data-cat="">Home</button>
-                    <button onclick="setCategory('movies')" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition nav-link" data-cat="movies">Movies</button>
-                    <button onclick="setCategory('4k')" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition nav-link" data-cat="4k">4K Collection</button>
-                    <button onclick="setCategory('bollywood')" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition nav-link" data-cat="bollywood">Bollywood</button>
-                    <button onclick="setCategory('hollywood')" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition nav-link" data-cat="hollywood">Hollywood</button>
-                    <button onclick="setCategory('south')" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition nav-link" data-cat="south">South Indian</button>
-                    <button onclick="setCategory('series')" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition nav-link" data-cat="series">Web Series</button>
-                    <button onclick="setCategory('kdrama')" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition nav-link" data-cat="kdrama">K-Drama</button>
-                    <button onclick="setCategory('anime')" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition nav-link" data-cat="anime">Anime</button>
+                <nav class="hidden xl:flex items-center gap-1 text-xs font-semibold text-brand-muted">
+                    <button onclick="setCategory('')" class="px-2.5 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition nav-link active-nav text-brand-gold" data-cat="">Home</button>
+                    <button onclick="setCategory('movies')" class="px-2.5 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition nav-link" data-cat="movies">Movies</button>
+                    <button onclick="setCategory('series')" class="px-2.5 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition nav-link" data-cat="series">Web Series</button>
+                    <button onclick="setCategory('anime')" class="px-2.5 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition nav-link" data-cat="anime">Anime</button>
+                    <button onclick="setCategory('kdrama')" class="px-2.5 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition nav-link" data-cat="kdrama">K-Drama</button>
+                    <button onclick="setCategory('bollywood')" class="px-2.5 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition nav-link" data-cat="bollywood">Bollywood</button>
+                    <button onclick="setCategory('hollywood')" class="px-2.5 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition nav-link" data-cat="hollywood">Hollywood</button>
+                    <button onclick="setCategory('south')" class="px-2.5 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition nav-link" data-cat="south">South</button>
+                    <button onclick="setCategory('4k')" class="px-2.5 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition nav-link" data-cat="4k">4K UHD</button>
                 </nav>
 
-                <!-- Actions: AI Search, Settings -->
-                <div class="flex items-center gap-2.5">
-                    <button onclick="toggleCalendarSection()" class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/5 hover:bg-white/10 text-white text-xs font-semibold transition" title="Browse by Year & Month">
-                        <i class="fa-solid fa-calendar-days text-brand-gold text-xs"></i>
-                        <span class="hidden sm:inline">Release Calendar</span>
+                <!-- Actions -->
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <button onclick="checkStreamerHealth(true)" id="headerPingBtn" class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-[11px] font-semibold text-emerald-400 border border-emerald-500/20 transition" title="Live Streamer Status">
+                        <span id="headerPingDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span id="headerPingText">Server</span>
                     </button>
 
-                    <button onclick="openModal('aiModal')" class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/5 hover:bg-white/10 text-white text-xs font-semibold transition" title="Ask CineVibe AI">
+                    <button onclick="surpriseMe()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-brand-gold hover:text-black text-white text-xs font-semibold transition" title="Random Movie/Series (R)">
+                        <i class="fa-solid fa-dice text-brand-gold text-xs"></i>
+                        <span class="hidden sm:inline">Lucky</span>
+                    </button>
+
+                    <button onclick="openLibraryHub('watchlist')" class="relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-white text-xs font-semibold transition" title="My Watchlist & History (W)">
+                        <i class="fa-solid fa-heart text-rose-400 text-xs"></i>
+                        <span class="hidden sm:inline">My Hub</span>
+                        <span id="watchlistBadge" class="px-1.5 py-0.2 rounded-full bg-brand-gold text-black text-[10px] font-extrabold">0</span>
+                    </button>
+
+                    <button onclick="openModal('requestModal')" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-white text-xs font-semibold transition" title="Request Missing Movie/Series">
+                        <i class="fa-solid fa-paper-plane text-brand-gold text-xs"></i>
+                        <span class="hidden md:inline">Request</span>
+                    </button>
+
+                    <button onclick="openModal('aiModal')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-white text-xs font-semibold transition" title="Ask CineVibe AI">
                         <i class="fa-solid fa-wand-magic-sparkles text-brand-gold text-xs"></i>
-                        <span class="hidden sm:inline">AI Search</span>
+                        <span class="hidden sm:inline">AI</span>
+                    </button>
+
+                    <button onclick="cycleTheme()" class="p-2 rounded-full hover:bg-white/10 text-brand-gold transition" title="Switch Theme">
+                        <i class="fa-solid fa-palette text-sm"></i>
                     </button>
                     
                     <button onclick="openModal('settingsModal')" class="p-2 rounded-full hover:bg-white/10 text-brand-muted hover:text-white transition" title="Stream & Engine Settings">
@@ -231,30 +317,179 @@ html_content = f'''<!DOCTYPE html>
         </header>
 
         <!-- Main Content Body -->
-        <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-8 py-6 space-y-8">
+        <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-8 py-6 space-y-6">
             
-            <!-- SEARCH BAR & SMART FILTERS -->
-            <div class="space-y-4">
+            <!-- SEARCH BAR, AUTOCOMPLETE, VOICE SEARCH & SMART FILTERS -->
+            <div class="space-y-3">
                 <div class="relative w-full">
                     <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-brand-muted text-sm"></i>
-                    <input type="text" id="searchInput" oninput="handleSearch(this.value)" 
-                           placeholder="Search movie title, star cast, director, anime or release year..." 
-                           class="w-full pl-11 pr-24 py-3.5 rounded-2xl bg-brand-card border border-white/10 text-sm text-white placeholder-brand-muted focus:outline-none focus:border-brand-gold focus:ring-1 focus:ring-brand-gold transition shadow-inner">
-                    <button onclick="clearSearch()" id="clearSearchBtn" class="hidden absolute right-4 top-1/2 -translate-y-1/2 text-xs text-brand-muted hover:text-white">Clear</button>
+                    <input type="text" id="searchInput" oninput="debouncedSearch(this.value)" 
+                           onfocus="showSearchAutocomplete(this.value)"
+                           onkeydown="if(event.key==='Enter'){{hideSearchAutocomplete();handleSearch(this.value);}}"
+                           placeholder="Search 86,000+ movies, web series, anime, actor, OTT (Netflix/Prime), or year (Press '/')..." 
+                           class="w-full pl-11 pr-28 py-3.5 rounded-2xl bg-brand-card border border-white/10 text-sm text-white placeholder-brand-muted focus:outline-none focus:border-brand-gold focus:ring-1 focus:ring-brand-gold transition shadow-inner">
+                    <div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+                        <button onclick="clearSearch()" id="clearSearchBtn" class="hidden px-2 py-1 text-xs text-brand-muted hover:text-white">Clear</button>
+                        <button onclick="startVoiceSearch()" id="voiceSearchBtn" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-brand-gold hover:text-black text-brand-gold transition flex items-center justify-center" title="Voice Search (Hindi / English)">
+                            <i class="fa-solid fa-microphone text-xs"></i>
+                        </button>
+                        <button onclick="openModal('shortcutsModal')" class="hidden sm:flex w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 text-brand-muted hover:text-white transition items-center justify-center text-xs font-mono" title="Keyboard Shortcuts (?)">?</button>
+                    </div>
+
+                    <!-- Live Search Autocomplete & Recent Searches Dropdown -->
+                    <div id="searchAutocomplete" class="hidden absolute left-0 right-0 top-full mt-2 z-40 rounded-2xl glass-panel border border-brand-gold/30 shadow-2xl p-3 space-y-2.5 max-h-96 overflow-y-auto"></div>
+                </div>
+
+                <!-- Trending & Recent Search Chips -->
+                <div id="searchQuickChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]">
+                    <span class="text-brand-muted shrink-0 font-semibold">Trending:</span>
+                    <button onclick="quickSearch('Pushpa')" class="px-2.5 py-0.5 rounded-full bg-white/5 hover:bg-brand-gold hover:text-black text-gray-300 shrink-0 transition">🔥 Pushpa</button>
+                    <button onclick="quickSearch('Mirzapur')" class="px-2.5 py-0.5 rounded-full bg-white/5 hover:bg-brand-gold hover:text-black text-gray-300 shrink-0 transition">📺 Mirzapur</button>
+                    <button onclick="quickSearch('Queen of Tears')" class="px-2.5 py-0.5 rounded-full bg-white/5 hover:bg-brand-gold hover:text-black text-gray-300 shrink-0 transition">👑 Queen of Tears</button>
+                    <button onclick="quickSearch('Solo Leveling')" class="px-2.5 py-0.5 rounded-full bg-white/5 hover:bg-brand-gold hover:text-black text-gray-300 shrink-0 transition">⚔️ Solo Leveling</button>
+                    <button onclick="quickSearch('Stranger Things')" class="px-2.5 py-0.5 rounded-full bg-white/5 hover:bg-brand-gold hover:text-black text-gray-300 shrink-0 transition">👾 Stranger Things</button>
+                    <button onclick="quickSearch('Oppenheimer')" class="px-2.5 py-0.5 rounded-full bg-white/5 hover:bg-brand-gold hover:text-black text-gray-300 shrink-0 transition">💣 Oppenheimer</button>
+                    <span id="recentSearchesInline" class="flex items-center gap-1.5"></span>
                 </div>
 
                 <!-- Quick Category Pills -->
                 <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 text-xs">
-                    <span class="text-brand-muted font-medium shrink-0">Explore:</span>
-                    <button onclick="setCategory('')" class="pill-btn px-3 py-1.5 rounded-full bg-brand-gold text-brand-black font-bold shrink-0">All Titles</button>
-                    <button onclick="setCategory('4k')" class="pill-btn px-3 py-1.5 rounded-full bg-brand-card hover:bg-white/10 text-white shrink-0">💎 4K UHD</button>
-                    <button onclick="setCategory('bollywood')" class="pill-btn px-3 py-1.5 rounded-full bg-brand-card hover:bg-white/10 text-white shrink-0">🍿 Bollywood</button>
-                    <button onclick="setCategory('hollywood')" class="pill-btn px-3 py-1.5 rounded-full bg-brand-card hover:bg-white/10 text-white shrink-0">🎬 Hollywood</button>
-                    <button onclick="setCategory('south')" class="pill-btn px-3 py-1.5 rounded-full bg-brand-card hover:bg-white/10 text-white shrink-0">🌴 South Indian</button>
-                    <button onclick="setCategory('series')" class="pill-btn px-3 py-1.5 rounded-full bg-brand-card hover:bg-white/10 text-white shrink-0">📺 Web Series</button>
-                    <button onclick="setCategory('kdrama')" class="pill-btn px-3 py-1.5 rounded-full bg-brand-card hover:bg-white/10 text-white shrink-0">👑 K-Drama</button>
-                    <button onclick="setCategory('anime')" class="pill-btn px-3 py-1.5 rounded-full bg-brand-card hover:bg-white/10 text-white shrink-0">⚔️ Anime</button>
-                    <button onclick="toggleCalendarSection()" class="pill-btn px-3 py-1.5 rounded-full bg-amber-500/20 text-brand-gold border border-brand-gold/30 hover:bg-brand-gold hover:text-black font-bold shrink-0">📅 Filter by Year & Month</button>
+                    <span class="text-brand-muted font-medium shrink-0">Category:</span>
+                    <button onclick="setCategory('')" data-cat="" class="pill-btn px-3 py-1.5 rounded-full bg-brand-gold text-brand-black font-bold shrink-0 transition">All Titles</button>
+                    <button onclick="setCategory('movies')" data-cat="movies" class="pill-btn px-3 py-1.5 rounded-full bg-brand-card hover:bg-white/10 text-white shrink-0 transition">🎬 All Movies</button>
+                    <button onclick="setCategory('series')" data-cat="series" class="pill-btn px-3 py-1.5 rounded-full bg-brand-card hover:bg-white/10 text-white shrink-0 transition">📺 Web Series</button>
+                    <button onclick="setCategory('anime')" data-cat="anime" class="pill-btn px-3 py-1.5 rounded-full bg-brand-card hover:bg-white/10 text-white shrink-0 transition">⚔️ Anime</button>
+                    <button onclick="setCategory('kdrama')" data-cat="kdrama" class="pill-btn px-3 py-1.5 rounded-full bg-brand-card hover:bg-white/10 text-white shrink-0 transition">👑 K-Drama</button>
+                    <button onclick="setCategory('bollywood')" data-cat="bollywood" class="pill-btn px-3 py-1.5 rounded-full bg-brand-card hover:bg-white/10 text-white shrink-0 transition">🍿 Bollywood</button>
+                    <button onclick="setCategory('hollywood')" data-cat="hollywood" class="pill-btn px-3 py-1.5 rounded-full bg-brand-card hover:bg-white/10 text-white shrink-0 transition">🌎 Hollywood</button>
+                    <button onclick="setCategory('south')" data-cat="south" class="pill-btn px-3 py-1.5 rounded-full bg-brand-card hover:bg-white/10 text-white shrink-0 transition">🌴 South Indian</button>
+                    <button onclick="setCategory('4k')" data-cat="4k" class="pill-btn px-3 py-1.5 rounded-full bg-brand-card hover:bg-white/10 text-white shrink-0 transition">💎 4K UHD</button>
+                    <button onclick="toggleAdvancedFilters()" id="advFilterToggleBtn" class="px-3 py-1.5 rounded-full bg-white/10 text-brand-gold border border-brand-gold/30 hover:bg-brand-gold hover:text-black font-bold shrink-0 transition">🎛️ All Filters</button>
+                    <button onclick="toggleCalendarSection()" class="px-3 py-1.5 rounded-full bg-amber-500/20 text-brand-gold border border-brand-gold/30 hover:bg-brand-gold hover:text-black font-bold shrink-0 transition">📅 Year & Month</button>
+                </div>
+
+                <!-- Resolution / Quality Filter Bar -->
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 text-[11px]">
+                    <span class="text-brand-muted font-medium shrink-0">Quality:</span>
+                    <button onclick="filterByQuality('')" data-q="" class="qual-pill px-2.5 py-1 rounded-lg bg-brand-gold text-black font-bold shrink-0 transition">All</button>
+                    <button onclick="filterByQuality('4K')" data-q="4K" class="qual-pill px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white font-semibold shrink-0 transition">4K UHD</button>
+                    <button onclick="filterByQuality('1440p')" data-q="1440p" class="qual-pill px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white font-semibold shrink-0 transition">1440p (2K)</button>
+                    <button onclick="filterByQuality('1080p')" data-q="1080p" class="qual-pill px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white font-semibold shrink-0 transition">1080p FHD</button>
+                    <button onclick="filterByQuality('720p')" data-q="720p" class="qual-pill px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white font-semibold shrink-0 transition">720p HD</button>
+                    <button onclick="filterByQuality('540p')" data-q="540p" class="qual-pill px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white font-semibold shrink-0 transition">540p</button>
+                    <button onclick="filterByQuality('480p')" data-q="480p" class="qual-pill px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white font-semibold shrink-0 transition">480p SD</button>
+                    <button onclick="filterByQuality('360p')" data-q="360p" class="qual-pill px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white font-semibold shrink-0 transition">360p</button>
+                    <button onclick="filterByQuality('240p')" data-q="240p" class="qual-pill px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white font-semibold shrink-0 transition">240p</button>
+                    <button onclick="filterByQuality('144p')" data-q="144p" class="qual-pill px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white font-semibold shrink-0 transition">144p</button>
+                </div>
+
+                <!-- HDHUB4U-STYLE ADVANCED FILTERS DRAWER (Audio, Genre, OTT, Format, Size, Sort, A-Z) -->
+                <div id="advancedFiltersPanel" class="hidden p-4 rounded-2xl glass-panel border border-brand-gold/25 space-y-3 text-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-brand-gold"></i>
+                            <span>Pro Discovery Filters (HDHub4u / VegaMovies Suite)</span>
+                        </h4>
+                        <div class="flex items-center gap-2">
+                            <button onclick="toggleDualAudioOnly()" id="btnDualOnly" class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[11px] font-semibold text-white hover:border-brand-gold transition">🔊 Dual / Hindi Only</button>
+                            <button onclick="toggleNoCamOnly()" id="btnNoCam" class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[11px] font-semibold text-white hover:border-brand-gold transition">✨ No CAM / Clean Prints</button>
+                            <button onclick="toggleDataSaverMode()" id="btnDataSaver" class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[11px] font-semibold text-white hover:border-brand-gold transition">📶 Data Saver (360p)</button>
+                            <button onclick="toggleFamilySafe()" id="btnFamilySafe" class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[11px] font-semibold text-white hover:border-brand-gold transition">🛡️ Family Safe</button>
+                            <button onclick="resetAllFilters()" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-[11px] font-bold hover:bg-rose-500/30">Reset All</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                        <div>
+                            <label class="block text-[10px] text-brand-muted uppercase mb-1">Language / Audio</label>
+                            <select id="filterLangSelect" onchange="setFacetFilter('lang', this.value)" class="w-full p-2 rounded-xl bg-brand-dark border border-white/10 text-white text-xs focus:border-brand-gold">
+                                <option value="">All Languages</option>
+                                <option value="hindi">Hindi / Dubbed</option>
+                                <option value="dual">Dual Audio</option>
+                                <option value="multi">Multi-Audio</option>
+                                <option value="english">English</option>
+                                <option value="tamil">Tamil</option>
+                                <option value="telugu">Telugu</option>
+                                <option value="malayalam">Malayalam</option>
+                                <option value="kannada">Kannada</option>
+                                <option value="punjabi">Punjabi</option>
+                                <option value="korean">Korean</option>
+                                <option value="japanese">Japanese</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-brand-muted uppercase mb-1">Genre</label>
+                            <select id="filterGenreSelect" onchange="setFacetFilter('genre', this.value)" class="w-full p-2 rounded-xl bg-brand-dark border border-white/10 text-white text-xs focus:border-brand-gold">
+                                <option value="">All Genres</option>
+                                <option value="action">Action</option>
+                                <option value="thriller">Thriller</option>
+                                <option value="comedy">Comedy</option>
+                                <option value="drama">Drama</option>
+                                <option value="sci-fi">Sci-Fi</option>
+                                <option value="horror">Horror</option>
+                                <option value="romance">Romance</option>
+                                <option value="crime">Crime</option>
+                                <option value="adventure">Adventure</option>
+                                <option value="animation">Animation</option>
+                                <option value="mystery">Mystery</option>
+                                <option value="fantasy">Fantasy</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-brand-muted uppercase mb-1">OTT / Platform</label>
+                            <select id="filterOttSelect" onchange="setFacetFilter('ott', this.value)" class="w-full p-2 rounded-xl bg-brand-dark border border-white/10 text-white text-xs focus:border-brand-gold">
+                                <option value="">All Platforms</option>
+                                <option value="nf">Netflix (NF)</option>
+                                <option value="amzn">Amazon Prime (AMZN)</option>
+                                <option value="dsnp">Disney+ Hotstar</option>
+                                <option value="zee5">ZEE5</option>
+                                <option value="sonyliv">SonyLIV</option>
+                                <option value="jiocinema">JioCinema</option>
+                                <option value="cr">Crunchyroll</option>
+                                <option value="atvp">Apple TV+</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-brand-muted uppercase mb-1">Rip / Codec</label>
+                            <select id="filterFormatSelect" onchange="setFacetFilter('format', this.value)" class="w-full p-2 rounded-xl bg-brand-dark border border-white/10 text-white text-xs focus:border-brand-gold">
+                                <option value="">All Formats</option>
+                                <option value="bluray">BluRay</option>
+                                <option value="web-dl">WEB-DL</option>
+                                <option value="webrip">WEBRip</option>
+                                <option value="hdrip">HDRip</option>
+                                <option value="x265">x265 / HEVC</option>
+                                <option value="10bit">10-Bit</option>
+                                <option value="imax">IMAX</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-brand-muted uppercase mb-1">File Size Budget</label>
+                            <select id="filterSizeSelect" onchange="setFacetFilter('size', this.value)" class="w-full p-2 rounded-xl bg-brand-dark border border-white/10 text-white text-xs focus:border-brand-gold">
+                                <option value="">Any Size</option>
+                                <option value="lt400">Under 400 MB (Mini)</option>
+                                <option value="lt800">Under 800 MB</option>
+                                <option value="lt1500">Under 1.5 GB</option>
+                                <option value="1500-4000">1.5 GB – 4 GB</option>
+                                <option value="gt4000">4 GB+ (4K / Remux)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-brand-muted uppercase mb-1">Sort Results</label>
+                            <select id="sortOrderSelect" onchange="setSortOrder(this.value)" class="w-full p-2 rounded-xl bg-brand-dark border border-white/10 text-white text-xs focus:border-brand-gold">
+                                <option value="default">Featured / Default</option>
+                                <option value="year_desc">Release Year (Newest)</option>
+                                <option value="year_asc">Release Year (Oldest)</option>
+                                <option value="rating_desc">IMDb Rating (High → Low)</option>
+                                <option value="size_asc">File Size (Smallest First)</option>
+                                <option value="size_desc">File Size (Largest First)</option>
+                                <option value="az">Title (A → Z)</option>
+                                <option value="za">Title (Z → A)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- A-Z Alphabetical Index Bar -->
+                    <div id="azIndexBar" class="flex items-center gap-1 overflow-x-auto no-scrollbar pt-1 text-[11px]"></div>
                 </div>
 
                 <!-- EXPANDABLE YEAR & MONTH FILTER MATRIX -->
@@ -267,18 +502,11 @@ html_content = f'''<!DOCTYPE html>
                         <button onclick="resetCalendarFilter()" class="text-[11px] text-brand-gold hover:underline">Reset Filters</button>
                     </div>
 
-                    <!-- Year Selection Row -->
-                    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 text-xs">
+                    <div id="yearPillsContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 text-xs">
                         <span class="text-brand-muted font-semibold shrink-0 text-[11px]">Year:</span>
                         <button onclick="filterByYear(null)" id="yearPillAll" class="px-2.5 py-1 rounded-lg bg-brand-gold text-black font-bold shrink-0 year-pill">All Years</button>
-                        <button onclick="filterByYear(2024)" id="yearPill2024" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white font-semibold shrink-0 year-pill">2024</button>
-                        <button onclick="filterByYear(2023)" id="yearPill2023" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white font-semibold shrink-0 year-pill">2023</button>
-                        <button onclick="filterByYear(2022)" id="yearPill2022" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white font-semibold shrink-0 year-pill">2022</button>
-                        <button onclick="filterByYear(2021)" id="yearPill2021" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white font-semibold shrink-0 year-pill">2021</button>
-                        <button onclick="filterByYear(2020)" id="yearPill2020" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white font-semibold shrink-0 year-pill">2020</button>
                     </div>
 
-                    <!-- Month Selection Row -->
                     <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 text-[11px]">
                         <span class="text-brand-muted font-semibold shrink-0">Month:</span>
                         <button onclick="filterByMonth(null)" id="moPillAll" class="px-2 py-0.5 rounded bg-brand-gold text-black font-bold shrink-0 month-pill">All</button>
@@ -300,7 +528,7 @@ html_content = f'''<!DOCTYPE html>
 
             <!-- TRENDING POSTER SLIDER / CAROUSEL -->
             <div id="heroSliderSection" class="relative rounded-3xl overflow-hidden h-[340px] sm:h-[420px] bg-brand-card border border-white/5 shadow-2xl">
-                <div id="sliderBackground" class="absolute inset-0 bg-cover bg-center transition-all duration-700 brightness-75"></div>
+                <div id="sliderBackground" class="absolute inset-0 bg-cover bg-center transition-opacity duration-500 brightness-75"></div>
                 <div class="absolute inset-0 bg-gradient-to-t from-brand-black via-brand-black/40 to-transparent"></div>
                 <div class="absolute inset-0 bg-gradient-to-r from-brand-black via-brand-black/60 to-transparent"></div>
                 
@@ -319,13 +547,19 @@ html_content = f'''<!DOCTYPE html>
                         The dramatic story of American scientist J. Robert Oppenheimer and his role in the development of the atomic bomb during World War II.
                     </p>
 
-                    <div class="pt-2 flex items-center gap-3">
+                    <div class="pt-2 flex flex-wrap items-center gap-2.5">
                         <button id="sliderPlayBtn" onclick="openSliderMovie()" class="px-6 py-2.5 rounded-full bg-brand-gold text-brand-black font-extrabold text-xs hover:scale-105 transition flex items-center gap-2 gold-glow">
                             <i class="fa-solid fa-play text-[10px]"></i>
                             <span>Watch & Download</span>
                         </button>
-                        <button onclick="nextSlide()" class="p-2.5 rounded-full glass-panel hover:bg-white/10 text-white text-xs transition">
+                        <button onclick="prevSlide()" class="p-2.5 rounded-full glass-panel hover:bg-white/10 text-white text-xs transition" title="Previous Slide">
+                            <i class="fa-solid fa-backward"></i>
+                        </button>
+                        <button onclick="nextSlide()" class="p-2.5 rounded-full glass-panel hover:bg-white/10 text-white text-xs transition" title="Next Slide">
                             <i class="fa-solid fa-forward"></i>
+                        </button>
+                        <button onclick="toggleSliderPause()" id="sliderPauseBtn" class="p-2.5 rounded-full glass-panel hover:bg-white/10 text-white text-xs transition" title="Pause/Play Auto-Slide">
+                            <i class="fa-solid fa-pause"></i>
                         </button>
                     </div>
                 </div>
@@ -334,19 +568,48 @@ html_content = f'''<!DOCTYPE html>
                 <div class="absolute bottom-4 right-6 z-10 flex items-center gap-1.5" id="sliderDots"></div>
             </div>
 
-            <!-- SEARCH / FILTER RESULTS GRID (WHEN SEARCHING OR CALENDAR FILTER ACTIVE) -->
+            <!-- SEARCH / FILTER RESULTS GRID -->
             <div id="catalogSection" class="hidden space-y-4">
-                <div class="flex items-center justify-between">
-                    <h3 id="catalogTitle" class="text-lg font-bold text-white tracking-wide">Search Results</h3>
-                    <button onclick="closeSearchResults()" class="text-xs text-brand-gold hover:underline">Back to Featured</button>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 id="catalogTitle" class="text-base sm:text-lg font-bold text-white tracking-wide">Search Results</h3>
+                    <div class="flex items-center gap-2">
+                        <button onclick="setViewMode('grid')" id="viewGridBtn" class="px-2.5 py-1 rounded-lg bg-brand-gold text-black text-xs font-bold" title="Grid View"><i class="fa-solid fa-grip"></i></button>
+                        <button onclick="setViewMode('list')" id="viewListBtn" class="px-2.5 py-1 rounded-lg bg-white/5 text-white text-xs font-bold" title="Compact List View"><i class="fa-solid fa-list"></i></button>
+                        <button onclick="cycleGridDensity()" id="densityBtn" class="hidden sm:inline-block px-2.5 py-1 rounded-lg bg-white/5 text-white text-xs font-semibold" title="Grid Density">Density: 5</button>
+                        <button onclick="closeSearchResults()" class="text-xs text-brand-gold hover:underline ml-1">Back to Featured</button>
+                    </div>
                 </div>
                 <div id="catalogGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+                <div id="catalogLoadMoreWrap" class="hidden pt-4 text-center">
+                    <button onclick="loadMoreCatalog()" id="catalogLoadMoreBtn" class="px-6 py-2.5 rounded-full bg-white/10 hover:bg-brand-gold hover:text-black text-white font-bold text-xs transition border border-white/10">
+                        Load More Titles
+                    </button>
+                </div>
             </div>
 
             <!-- DYNAMIC SECTIONS CONTAINER -->
             <div id="sectionsContainer" class="space-y-10"></div>
 
         </main>
+
+        <!-- Mobile Bottom Sticky Navigation Bar -->
+        <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 glass-panel border-t border-white/10 px-2 py-1.5 flex items-center justify-around text-[10px] font-bold">
+            <button onclick="closeSearchResults();window.scrollTo({{top:0,behavior:'smooth'}})" class="flex flex-col items-center gap-0.5 text-brand-gold px-2 py-1">
+                <i class="fa-solid fa-house text-sm"></i><span>Home</span>
+            </button>
+            <button onclick="document.getElementById('searchInput').focus();window.scrollTo({{top:0,behavior:'smooth'}})" class="flex flex-col items-center gap-0.5 text-gray-300 px-2 py-1">
+                <i class="fa-solid fa-magnifying-glass text-sm"></i><span>Search</span>
+            </button>
+            <button onclick="toggleAdvancedFilters();window.scrollTo({{top:0,behavior:'smooth'}})" class="flex flex-col items-center gap-0.5 text-gray-300 px-2 py-1">
+                <i class="fa-solid fa-sliders text-sm"></i><span>Filters</span>
+            </button>
+            <button onclick="openLibraryHub('watchlist')" class="flex flex-col items-center gap-0.5 text-gray-300 px-2 py-1">
+                <i class="fa-solid fa-heart text-sm text-rose-400"></i><span>My Hub</span>
+            </button>
+            <button onclick="openModal('requestModal')" class="flex flex-col items-center gap-0.5 text-gray-300 px-2 py-1">
+                <i class="fa-solid fa-paper-plane text-sm"></i><span>Request</span>
+            </button>
+        </nav>
 
         <!-- Main Platform Footer -->
         <footer class="mt-16 border-t border-white/5 bg-brand-dark py-10 px-6 sm:px-12 text-xs text-brand-muted">
@@ -357,13 +620,14 @@ html_content = f'''<!DOCTYPE html>
                         <span class="font-cinematic text-lg font-bold text-white">CINE<span class="text-brand-gold">VIBE</span></span>
                     </div>
                     <p class="text-[11px] leading-relaxed">
-                        Authorized high-speed movie discovery and local media delivery platform. High-definition 4K HDR streams powered by multi-socket download technology.
+                        Authorized high-speed movie discovery and cloud media delivery platform. High-definition 4K HDR & 144p Data Saver streams powered by multi-socket technology.
                     </p>
                 </div>
                 <div>
                     <h5 class="text-white font-bold mb-2.5 text-xs uppercase tracking-wider">Browse Collections</h5>
                     <ul class="space-y-1.5 text-[11px]">
                         <li><a href="javascript:void(0)" onclick="setCategory('movies')" class="hover:text-white">All Movies</a></li>
+                        <li><a href="javascript:void(0)" onclick="setCategory('series')" class="hover:text-white">Web Series (Episode-Wise)</a></li>
                         <li><a href="javascript:void(0)" onclick="setCategory('4k')" class="hover:text-white">4K UHD Ultra HD</a></li>
                         <li><a href="javascript:void(0)" onclick="setCategory('bollywood')" class="hover:text-white">Hindi Cinema</a></li>
                         <li><a href="javascript:void(0)" onclick="setCategory('south')" class="hover:text-white">South Indian Dubbed</a></li>
@@ -372,8 +636,11 @@ html_content = f'''<!DOCTYPE html>
                     </ul>
                 </div>
                 <div>
-                    <h5 class="text-white font-bold mb-2.5 text-xs uppercase tracking-wider">Platform & Legal</h5>
+                    <h5 class="text-white font-bold mb-2.5 text-xs uppercase tracking-wider">Customer Help & Legal</h5>
                     <ul class="space-y-1.5 text-[11px]">
+                        <li><a href="javascript:void(0)" onclick="openModal('requestModal')" class="hover:text-white">Request Movie / Series</a></li>
+                        <li><a href="javascript:void(0)" onclick="openModal('helpModal')" class="hover:text-white">How to Download & Play MKV</a></li>
+                        <li><a href="javascript:void(0)" onclick="openModal('shortcutsModal')" class="hover:text-white">Keyboard Shortcuts (?)</a></li>
                         <li><a href="javascript:void(0)" onclick="openModal('legalModal')" class="hover:text-white">Rights Verification</a></li>
                         <li><a href="javascript:void(0)" onclick="openModal('dmcaModal')" class="hover:text-white">DMCA Takedown</a></li>
                         <li><a href="javascript:void(0)" onclick="openModal('settingsModal')" class="hover:text-white">Streamer Settings</a></li>
@@ -385,6 +652,11 @@ html_content = f'''<!DOCTYPE html>
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-bold">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                         <span>8 Socket Multi-Session Online</span>
+                    </div>
+                    <div class="mt-2">
+                        <a href="https://t.me/auth_Dhruvit" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-[11px] text-[#229ED9] hover:underline">
+                            <i class="fa-brands fa-telegram"></i> Join Updates Channel (@auth_Dhruvit)
+                        </a>
                     </div>
                 </div>
             </div>
@@ -398,81 +670,186 @@ html_content = f'''<!DOCTYPE html>
     <!-- ========================================== -->
     <!-- MODAL 1: MOVIE DETAILS & STREAMING (FULL) -->
     <!-- ========================================== -->
-    <div id="movieDetailsModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="relative w-full max-w-3xl rounded-3xl overflow-hidden bg-brand-card border border-white/10 shadow-2xl text-left my-8">
+    <div id="movieDetailsModal" onclick="if(event.target===this) closeModal('movieDetailsModal')" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
+        <div class="relative w-full max-w-4xl rounded-3xl overflow-hidden bg-brand-card border border-white/10 shadow-2xl text-left my-4 sm:my-8">
             
-            <button onclick="closeModal('movieDetailsModal')" class="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-black/60 hover:bg-black/90 text-white flex items-center justify-center transition border border-white/10">
+            <button onclick="closeModal('movieDetailsModal')" class="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center transition border border-white/10">
                 <i class="fa-solid fa-xmark text-sm"></i>
             </button>
 
             <!-- Backdrop Header -->
             <div class="relative h-64 sm:h-80 w-full overflow-hidden bg-brand-dark">
                 <div id="modalBackdrop" class="absolute inset-0 bg-cover bg-center brightness-75 transition-all duration-500"></div>
-                <div class="absolute inset-0 bg-gradient-to-t from-brand-card via-brand-card/40 to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-brand-card via-brand-card/45 to-transparent"></div>
                 
-                <div class="absolute bottom-6 left-6 right-6 flex items-end gap-5">
-                    <img id="modalPoster" src="" referrerpolicy="no-referrer" alt="" class="w-24 sm:w-32 h-36 sm:h-48 object-cover rounded-xl shadow-2xl border-2 border-white/10 shrink-0">
-                    <div class="space-y-1.5">
-                        <div class="flex items-center gap-2">
+                <div class="absolute bottom-5 left-5 right-5 flex items-end gap-4 sm:gap-5">
+                    <img id="modalPoster" src="" referrerpolicy="no-referrer" alt="" onclick="openPosterLightbox()" title="Click to zoom poster"
+                         class="w-24 sm:w-32 h-36 sm:h-48 object-cover rounded-xl shadow-2xl border-2 border-white/15 shrink-0 bg-brand-dark cursor-zoom-in hover:scale-105 transition">
+                    <div class="space-y-1.5 min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                             <span id="modalQuality" class="px-2 py-0.5 rounded bg-brand-gold text-black font-extrabold text-[10px]">4K UHD</span>
+                            <span id="modalAudioBadge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold text-[10px]">Multi-Audio</span>
                             <span id="modalYear" class="text-xs text-brand-muted font-bold">2024</span>
                             <span id="modalRuntime" class="text-xs text-brand-muted font-medium">• 2h 45m</span>
                             <span id="modalRating" class="px-1.5 py-0.5 rounded bg-black/60 text-brand-gold font-bold text-xs flex items-center gap-1">
                                 <i class="fa-solid fa-star text-[10px]"></i> 8.9
                             </span>
                         </div>
-                        <h2 id="modalTitle" class="text-xl sm:text-3xl font-extrabold text-white leading-tight">Movie Title</h2>
+                        <h2 id="modalTitle" class="text-xl sm:text-3xl font-extrabold text-white leading-tight line-clamp-2">Movie Title</h2>
                         <p id="modalOriginalTitle" class="text-[11px] text-brand-muted line-clamp-1 font-mono"></p>
                     </div>
                 </div>
             </div>
 
-            <!-- Modal Content & Tabs -->
-            <div class="p-6 space-y-6">
-                <!-- Tabs -->
-                <div class="flex items-center gap-4 border-b border-white/5 pb-2 text-xs font-bold text-brand-muted">
-                    <button class="text-brand-gold border-b-2 border-brand-gold pb-2">Overview</button>
-                    <button onclick="showToast('Authorized audio formats verified!')" class="hover:text-white transition pb-2">Authorized Formats</button>
-                    <button onclick="showToast('Cast metadata synchronized from TMDB!')" class="hover:text-white transition pb-2">Cast & Crew</button>
+            <!-- Modal Content -->
+            <div class="p-5 sm:p-6 space-y-5">
+                <!-- Quick Customer Action Toolbar -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button onclick="toggleCurrentWatchlist()" id="modalWatchlistBtn" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-white border border-white/10 flex items-center gap-1.5 transition">
+                            <i class="fa-regular fa-heart text-rose-400"></i><span>Save Watchlist</span>
+                        </button>
+                        <button onclick="toggleCurrentWatched()" id="modalWatchedBtn" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-white border border-white/10 flex items-center gap-1.5 transition">
+                            <i class="fa-regular fa-circle-check text-emerald-400"></i><span>Mark Watched</span>
+                        </button>
+                        <button onclick="openTrailerModal()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold flex items-center gap-1.5 transition">
+                            <i class="fa-brands fa-youtube"></i><span>Trailer</span>
+                        </button>
+                        <button onclick="openSubtitleSearch()" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-gray-200 border border-white/10 flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-closed-captioning text-brand-gold"></i><span>Subtitles</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <!-- User Star Rating -->
+                        <div id="userStarRatingBox" class="flex items-center gap-0.5 px-2 py-1 rounded-xl bg-white/5 border border-white/10 text-xs" title="Rate this title"></div>
+                        <button onclick="shareWhatsApp()" class="w-8 h-8 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-400 flex items-center justify-center transition" title="Share on WhatsApp"><i class="fa-brands fa-whatsapp"></i></button>
+                        <button onclick="openQrModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 text-white flex items-center justify-center transition" title="QR Code for Mobile"><i class="fa-solid fa-qrcode"></i></button>
+                        <button onclick="copyShareDeepLink()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 text-brand-gold flex items-center justify-center transition" title="Copy Share Link"><i class="fa-solid fa-share-nodes"></i></button>
+                        <button onclick="openReportModal()" class="w-8 h-8 rounded-xl bg-rose-500/10 hover:bg-rose-500/25 text-rose-400 flex items-center justify-center transition" title="Report Broken Link / Audio Issue"><i class="fa-solid fa-flag text-xs"></i></button>
+                    </div>
                 </div>
 
                 <p id="modalOverview" class="text-xs sm:text-sm text-brand-muted leading-relaxed font-normal"></p>
 
-                <!-- Metadata Grid -->
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-white/5 border border-white/5 text-[11px]">
+                <!-- Technical MediaInfo + ETA Grid -->
+                <div id="mediaInfoStrip" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 p-3.5 rounded-2xl bg-brand-dark/80 border border-white/10 text-[11px]"></div>
+
+                <!-- Metadata Grid (Director & Cast Click-to-Filter) -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-white/5 border border-white/5 text-[11px]">
                     <div>
-                        <span class="text-brand-muted block text-[10px] uppercase">Director</span>
-                        <span id="modalDirector" class="font-bold text-white">Christopher Nolan</span>
+                        <span class="text-brand-muted block text-[10px] uppercase mb-1">Director</span>
+                        <div id="modalDirector" class="font-bold text-white"></div>
                     </div>
                     <div>
-                        <span class="text-brand-muted block text-[10px] uppercase">Audio Languages</span>
+                        <span class="text-brand-muted block text-[10px] uppercase mb-1">Audio Languages</span>
                         <span id="modalLanguages" class="font-bold text-white">English, Hindi</span>
                     </div>
                     <div>
-                        <span class="text-brand-muted block text-[10px] uppercase">Distribution Status</span>
-                        <span class="font-bold text-emerald-400 flex items-center gap-1">
-                            <i class="fa-solid fa-circle-check text-[10px]"></i> Verified Authorized
-                        </span>
+                        <span class="text-brand-muted block text-[10px] uppercase mb-1">Cast & Genres (Click to Filter)</span>
+                        <div id="modalCastChips" class="flex flex-wrap gap-1"></div>
                     </div>
                 </div>
 
-                <!-- STREAM / DOWNLOAD ACTION BUTTONS (CONNECTED TO CLOUD BOT STREAMER) -->
-                <div class="pt-2 flex flex-col sm:flex-row items-center gap-3">
-                    <button onclick="triggerStream('stream')" class="w-full sm:flex-1 py-3.5 rounded-xl bg-brand-gold text-brand-black font-extrabold text-xs hover:bg-brand-goldDark transition flex items-center justify-center gap-2 gold-glow">
+                <!-- SERIES / ANIME / K-DRAMA EPISODE EXPLORER -->
+                <div id="seriesEpisodeExplorer" class="hidden p-4 rounded-2xl bg-brand-dark/90 border border-brand-gold/25 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-layer-group text-brand-gold text-xs"></i>
+                            <span class="text-xs font-extrabold text-white tracking-wide">Seasons & Episodes</span>
+                            <span id="seriesSyncBadge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-brand-gold font-semibold">
+                                <i class="fa-solid fa-spinner fa-spin mr-1"></i>Loading all episodes...
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="stepEpisode(-1)" id="prevEpBtn" class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-[11px] font-bold text-white transition">← Prev Ep</button>
+                            <span id="selectedEpisodeBadge" class="text-[11px] font-bold text-brand-gold">Season 1 • Episode 1</span>
+                            <button onclick="stepEpisode(1)" id="nextEpBtn" class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-[11px] font-bold text-white transition">Next Ep →</button>
+                        </div>
+                    </div>
+                    <div id="seasonTabsContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+                    <div id="episodeListContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-56 overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- RESOLUTION / QUALITY SELECTOR (144p TO 4K) + MIRROR SERVER -->
+                <div id="resolutionSelectorBox" class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-brand-gold text-xs"></i>
+                            <span>Select Resolution (144p to 4K)</span>
+                        </span>
+                        <span id="selectedVariantInfo" class="text-[11px] font-mono text-brand-gold font-bold">1080p • Direct</span>
+                    </div>
+                    <div id="resolutionButtonsContainer" class="flex flex-wrap gap-2"></div>
+                    <!-- Mirror Server Selector -->
+                    <div class="pt-2 border-t border-white/10 flex flex-wrap items-center gap-2 text-[11px]">
+                        <span class="text-brand-muted font-semibold">Server Mirror:</span>
+                        <button onclick="setActiveMirror('primary')" data-mirror="primary" class="mirror-btn px-2.5 py-1 rounded-lg bg-brand-gold text-black font-bold">Mirror 1 (Cloud Primary)</button>
+                        <button onclick="setActiveMirror('direct')" data-mirror="direct" class="mirror-btn px-2.5 py-1 rounded-lg bg-white/5 text-white hover:bg-white/10 font-semibold">Mirror 2 (Direct File)</button>
+                        <button onclick="setActiveMirror('vlc')" data-mirror="vlc" class="mirror-btn px-2.5 py-1 rounded-lg bg-white/5 text-white hover:bg-white/10 font-semibold">📱 VLC / MX Player</button>
+                    </div>
+                </div>
+
+                <!-- IN-PAGE VIDEO PREVIEW PLAYER (RESUMABLE) -->
+                <div id="inlineVideoPlayerWrap" class="hidden rounded-2xl overflow-hidden bg-black border border-brand-gold/30 p-3 space-y-2">
+                    <div class="flex items-center justify-between text-xs">
+                        <span id="inlinePlayerTitle" class="font-bold text-brand-gold truncate">CineVibe Player</span>
+                        <div class="flex items-center gap-2">
+                            <select onchange="setPlaybackSpeed(this.value)" class="px-2 py-0.5 rounded bg-brand-dark border border-white/10 text-[11px] text-white">
+                                <option value="1">1.0x</option>
+                                <option value="1.25">1.25x</option>
+                                <option value="1.5">1.5x</option>
+                                <option value="2">2.0x</option>
+                            </select>
+                            <button onclick="closeInlinePlayer()" class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[11px] font-bold">Close Player</button>
+                        </div>
+                    </div>
+                    <video id="inlineVideoEl" controls playsinline class="w-full max-h-80 rounded-xl bg-black"></video>
+                </div>
+
+                <!-- STREAM / DOWNLOAD ACTION BUTTONS -->
+                <div class="pt-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                    <button onclick="openInlinePlayer()" class="py-3 px-4 rounded-xl bg-brand-gold text-brand-black font-extrabold text-xs hover:bg-brand-goldDark transition flex items-center justify-center gap-2 gold-glow">
                         <i class="fa-solid fa-play"></i>
-                        <span>WATCH ONLINE</span>
+                        <span>PLAY IN-PAGE</span>
                     </button>
-                    <button onclick="triggerStream('download')" class="w-full sm:flex-1 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-extrabold text-xs transition flex items-center justify-center gap-2 border border-white/10">
+                    <button onclick="triggerStream('stream')" class="py-3 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-white font-extrabold text-xs transition flex items-center justify-center gap-2 border border-white/10">
+                        <i class="fa-solid fa-up-right-from-square"></i>
+                        <span>WATCH PLAYER TAB</span>
+                    </button>
+                    <button onclick="triggerStream('download')" class="py-3 px-4 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 font-extrabold text-xs transition flex items-center justify-center gap-2">
                         <i class="fa-solid fa-download"></i>
-                        <span>FAST DOWNLOAD (8X SPEED)</span>
+                        <span>FAST DOWNLOAD (8X)</span>
                     </button>
-                    <button onclick="openTelegramBot()" class="w-full sm:w-auto px-4 py-3.5 rounded-xl bg-[#229ED9]/20 hover:bg-[#229ED9]/30 text-[#229ED9] border border-[#229ED9]/30 font-extrabold text-xs transition flex items-center justify-center gap-2" title="Get Directly in Telegram App">
-                        <i class="fa-brands fa-telegram"></i>
-                        <span>TELEGRAM BOT</span>
-                    </button>
-                    <button onclick="copyStreamLink()" class="p-3.5 rounded-xl bg-white/5 hover:bg-white/10 text-brand-muted hover:text-white transition" title="Copy Direct Stream Link">
-                        <i class="fa-solid fa-link"></i>
-                    </button>
+                    <div class="flex gap-2">
+                        <button onclick="openTelegramBot()" class="flex-1 py-3 px-3 rounded-xl bg-[#229ED9]/20 hover:bg-[#229ED9]/30 text-[#229ED9] border border-[#229ED9]/30 font-extrabold text-xs transition flex items-center justify-center gap-1.5" title="Get in Telegram Bot">
+                            <i class="fa-brands fa-telegram"></i><span>TG BOT</span>
+                        </button>
+                        <button onclick="copyStreamLink()" class="px-3.5 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-brand-muted hover:text-white transition" title="Copy Stream Link">
+                            <i class="fa-solid fa-link"></i>
+                        </button>
+                        <button onclick="copyTelegramPost()" class="px-3.5 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-brand-muted hover:text-white transition" title="Copy Formatted Telegram Post">
+                            <i class="fa-solid fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Private Notes -->
+                <div class="p-3 rounded-xl bg-white/5 border border-white/5 space-y-1.5">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="text-brand-muted font-semibold"><i class="fa-solid fa-note-sticky text-brand-gold mr-1"></i>Personal Note (Saved Locally)</span>
+                        <span id="noteSavedStatus" class="text-emerald-400 text-[10px]"></span>
+                    </div>
+                    <input type="text" id="movieNoteInput" onchange="saveMovieNote(this.value)" placeholder="Write a note (e.g. 'Watch on weekend with family' or 'Good Hindi dub')..."
+                           class="w-full px-3 py-2 rounded-lg bg-brand-dark border border-white/10 text-xs text-white focus:outline-none focus:border-brand-gold">
+                </div>
+
+                <!-- SIMILAR & FRANCHISE RECOMMENDATIONS -->
+                <div id="similarMoviesSection" class="hidden space-y-2.5 pt-2 border-t border-white/10">
+                    <h4 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles text-brand-gold"></i>
+                        <span>Similar & Related Titles</span>
+                    </h4>
+                    <div id="similarMoviesGrid" class="flex gap-3 overflow-x-auto no-scrollbar pb-1"></div>
                 </div>
             </div>
         </div>
@@ -481,7 +858,7 @@ html_content = f'''<!DOCTYPE html>
     <!-- ========================================== -->
     <!-- MODAL 2: CINEVIBE AI SEARCH ASSISTANT      -->
     <!-- ========================================== -->
-    <div id="aiModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div id="aiModal" onclick="if(event.target===this) closeModal('aiModal')" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
         <div class="relative w-full max-w-xl rounded-3xl bg-brand-card border border-brand-gold/30 p-6 space-y-4 shadow-2xl text-left">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
@@ -490,10 +867,19 @@ html_content = f'''<!DOCTYPE html>
                     </div>
                     <div>
                         <h3 class="text-sm font-bold text-white">CineVibe AI Movie Discovery</h3>
-                        <span class="text-[10px] text-brand-muted">Ask anything in natural Hindi or English</span>
+                        <span class="text-[10px] text-brand-muted">Ask anything in natural Hindi, Hinglish or English</span>
                     </div>
                 </div>
                 <button onclick="closeModal('aiModal')" class="text-brand-muted hover:text-white"><i class="fa-solid fa-xmark text-sm"></i></button>
+            </div>
+
+            <!-- AI Mood Presets -->
+            <div class="flex flex-wrap gap-1.5 text-[11px]">
+                <button onclick="runAiPreset('Best 2024 Hindi action movies')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-gold hover:text-black text-gray-200 transition">🔥 Hindi Action</button>
+                <button onclick="runAiPreset('Mind bending sci-fi 4K movies')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-gold hover:text-black text-gray-200 transition">🧠 Sci-Fi 4K</button>
+                <button onclick="runAiPreset('Best romantic kdrama to binge')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-gold hover:text-black text-gray-200 transition">👑 Binge K-Drama</button>
+                <button onclick="runAiPreset('Dark fantasy action anime')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-gold hover:text-black text-gray-200 transition">⚔️ Dark Anime</button>
+                <button onclick="runAiPreset('Family comedy movie night')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-gold hover:text-black text-gray-200 transition">🍿 Family Night</button>
             </div>
 
             <div class="relative">
@@ -518,28 +904,47 @@ html_content = f'''<!DOCTYPE html>
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL 3: STREAM & API SETTINGS             -->
+    <!-- MODAL 3: STREAM, THEME & API SETTINGS      -->
     <!-- ========================================== -->
-    <div id="settingsModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div id="settingsModal" onclick="if(event.target===this) closeModal('settingsModal')" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
         <div class="relative w-full max-w-md rounded-3xl bg-brand-card border border-white/10 p-6 space-y-4 shadow-2xl text-left">
             <div class="flex items-center justify-between">
                 <h3 class="text-sm font-bold text-white flex items-center gap-2">
                     <i class="fa-solid fa-sliders text-brand-gold"></i>
-                    <span>Engine & Stream Settings</span>
+                    <span>Engine, Theme & Stream Settings</span>
                 </h3>
                 <button onclick="closeModal('settingsModal')" class="text-brand-muted hover:text-white"><i class="fa-solid fa-xmark text-sm"></i></button>
             </div>
 
             <div class="space-y-3 text-xs">
                 <div>
+                    <label class="block text-brand-muted mb-1 text-[11px]">Cinema Theme:</label>
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <button onclick="applyTheme('default')" class="py-1.5 rounded-lg bg-[#080808] border border-brand-gold text-brand-gold font-bold text-[10px]">Gold</button>
+                        <button onclick="applyTheme('oled')" class="py-1.5 rounded-lg bg-black border border-white/20 text-white font-bold text-[10px]">OLED</button>
+                        <button onclick="applyTheme('midnight')" class="py-1.5 rounded-lg bg-[#060b16] border border-sky-400/50 text-sky-300 font-bold text-[10px]">Midnight</button>
+                        <button onclick="applyTheme('crimson')" class="py-1.5 rounded-lg bg-[#100608] border border-rose-400/50 text-rose-300 font-bold text-[10px]">Crimson</button>
+                    </div>
+                </div>
+                <div>
                     <label class="block text-brand-muted mb-1 text-[11px]">Cloud Bot Streamer Address:</label>
                     <input type="text" id="botBaseUrlInput" class="w-full p-2.5 rounded-xl bg-brand-dark border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-brand-gold">
-                    <span class="text-[10px] text-brand-muted">Default: <code>https://telegram-filter-bot-aq9k.onrender.com</code> (Cloud Python ByteStreamer)</span>
+                    <span class="text-[10px] text-brand-muted">Default: <code>https://telegram-filter-bot-aq9k.onrender.com</code></span>
                 </div>
                 <div>
                     <label class="block text-brand-muted mb-1 text-[11px]">Gemini API Key (Optional for AI Search):</label>
                     <input type="password" id="geminiApiKeyInput" class="w-full p-2.5 rounded-xl bg-brand-dark border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-brand-gold">
-                    <span class="text-[10px] text-brand-muted">Used for natural language movie suggestions.</span>
+                </div>
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2">
+                    <div>
+                        <span class="font-bold text-white block">⚡ Low-End Smooth Mode (Zero Lag)</span>
+                        <span class="text-[10px] text-brand-muted">Disables blur/animations for 60fps scrolling on budget phones</span>
+                    </div>
+                    <button onclick="toggleLiteMode()" id="liteModeToggleBtn" class="px-3 py-1 rounded-lg bg-white/10 text-white font-bold text-[11px] shrink-0">AUTO</button>
+                </div>
+                <div class="pt-1 flex items-center justify-between">
+                    <button onclick="refreshAllCaches()" class="text-[11px] text-brand-gold hover:underline font-semibold">Refresh Live Catalog & Index</button>
+                    <button onclick="checkStreamerHealth(true)" class="text-[11px] text-emerald-400 hover:underline font-semibold">Test Streamer Ping</button>
                 </div>
             </div>
 
@@ -551,9 +956,191 @@ html_content = f'''<!DOCTYPE html>
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL 4: RIGHTS & VERIFICATION             -->
+    <!-- MODAL 4: PERSONAL CINEMA HUB (WATCHLIST / CONTINUE / HISTORY / BACKUP) -->
     <!-- ========================================== -->
-    <div id="legalModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div id="libraryHubModal" onclick="if(event.target===this) closeModal('libraryHubModal')" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="relative w-full max-w-3xl rounded-3xl bg-brand-card border border-brand-gold/25 p-6 space-y-4 shadow-2xl text-left my-8">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-bookmark text-brand-gold"></i>
+                    <span>My Cinema Hub</span>
+                </h3>
+                <button onclick="closeModal('libraryHubModal')" class="text-brand-muted hover:text-white"><i class="fa-solid fa-xmark text-sm"></i></button>
+            </div>
+
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 text-xs border-b border-white/10">
+                <button onclick="switchHubTab('watchlist')" data-hub="watchlist" class="hub-tab px-3 py-2 font-bold text-brand-gold border-b-2 border-brand-gold shrink-0">❤️ Watchlist</button>
+                <button onclick="switchHubTab('continue')" data-hub="continue" class="hub-tab px-3 py-2 font-bold text-brand-muted hover:text-white shrink-0">▶️ Continue Watching</button>
+                <button onclick="switchHubTab('watched')" data-hub="watched" class="hub-tab px-3 py-2 font-bold text-brand-muted hover:text-white shrink-0">✔ Watched</button>
+                <button onclick="switchHubTab('downloads')" data-hub="downloads" class="hub-tab px-3 py-2 font-bold text-brand-muted hover:text-white shrink-0">⬇️ Downloads</button>
+                <button onclick="switchHubTab('requests')" data-hub="requests" class="hub-tab px-3 py-2 font-bold text-brand-muted hover:text-white shrink-0">📩 My Requests</button>
+                <button onclick="switchHubTab('backup')" data-hub="backup" class="hub-tab px-3 py-2 font-bold text-brand-muted hover:text-white shrink-0">💾 Backup</button>
+            </div>
+
+            <div id="libraryHubContent" class="max-h-96 overflow-y-auto space-y-3 pr-1"></div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 5: REQUEST A MOVIE / WEB SERIES      -->
+    <!-- ========================================== -->
+    <div id="requestModal" onclick="if(event.target===this) closeModal('requestModal')" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="relative w-full max-w-md rounded-3xl bg-brand-card border border-brand-gold/30 p-6 space-y-4 shadow-2xl text-left">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-paper-plane text-brand-gold"></i>
+                    <span>Request Missing Movie / Web Series</span>
+                </h3>
+                <button onclick="closeModal('requestModal')" class="text-brand-muted hover:text-white"><i class="fa-solid fa-xmark text-sm"></i></button>
+            </div>
+            <form onsubmit="submitMovieRequest(event)" class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-brand-muted mb-1">Movie / Series Title *</label>
+                    <input type="text" id="reqTitleInput" required placeholder="e.g. Pushpa 2: The Rule or Solo Leveling S2" class="w-full p-2.5 rounded-xl bg-brand-dark border border-white/10 text-white focus:border-brand-gold">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-brand-muted mb-1">Year</label>
+                        <input type="text" id="reqYearInput" placeholder="2025" class="w-full p-2.5 rounded-xl bg-brand-dark border border-white/10 text-white focus:border-brand-gold">
+                    </div>
+                    <div>
+                        <label class="block text-brand-muted mb-1">Type</label>
+                        <select id="reqTypeInput" class="w-full p-2.5 rounded-xl bg-brand-dark border border-white/10 text-white">
+                            <option value="movie">Movie</option>
+                            <option value="series">Web Series</option>
+                            <option value="anime">Anime</option>
+                            <option value="kdrama">K-Drama</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-brand-muted mb-1">Audio Language</label>
+                        <select id="reqLangInput" class="w-full p-2.5 rounded-xl bg-brand-dark border border-white/10 text-white">
+                            <option value="Hindi Dubbed">Hindi Dubbed</option>
+                            <option value="Dual Audio">Dual Audio (Hindi+Eng)</option>
+                            <option value="English">English</option>
+                            <option value="South Hindi">South Hindi Dub</option>
+                            <option value="Japanese Sub">Japanese / Anime</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-brand-muted mb-1">Preferred Resolution</label>
+                        <select id="reqQualInput" class="w-full p-2.5 rounded-xl bg-brand-dark border border-white/10 text-white">
+                            <option value="1080p">1080p FHD</option>
+                            <option value="4K">4K UHD</option>
+                            <option value="720p">720p HD</option>
+                            <option value="480p">480p / 360p</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-brand-muted mb-1">Notes (Season/Episode etc.)</label>
+                    <input type="text" id="reqNotesInput" placeholder="Optional details..." class="w-full p-2.5 rounded-xl bg-brand-dark border border-white/10 text-white">
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-gold text-black font-extrabold text-xs hover:bg-brand-goldDark transition">Submit Request</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 6: REPORT BROKEN LINK / AUDIO ISSUE  -->
+    <!-- ========================================== -->
+    <div id="reportModal" onclick="if(event.target===this) closeModal('reportModal')" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="relative w-full max-w-md rounded-3xl bg-brand-card border border-rose-500/30 p-6 space-y-4 shadow-2xl text-left">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-flag text-rose-400"></i>
+                    <span>Report Issue</span>
+                </h3>
+                <button onclick="closeModal('reportModal')" class="text-brand-muted hover:text-white"><i class="fa-solid fa-xmark text-sm"></i></button>
+            </div>
+            <form onsubmit="submitBrokenReport(event)" class="space-y-3 text-xs">
+                <p id="reportMovieName" class="font-bold text-brand-gold"></p>
+                <div>
+                    <label class="block text-brand-muted mb-1">Issue Type</label>
+                    <select id="reportIssueSelect" class="w-full p-2.5 rounded-xl bg-brand-dark border border-white/10 text-white">
+                        <option value="Link not working / 404">Link not working / 404</option>
+                        <option value="Wrong episode / wrong movie">Wrong episode / wrong movie</option>
+                        <option value="Audio out of sync / missing Hindi">Audio out of sync / missing Hindi</option>
+                        <option value="Subtitles missing">Subtitles missing</option>
+                        <option value="Video buffering / slow">Video buffering / slow</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-brand-muted mb-1">Details</label>
+                    <textarea id="reportDetailsInput" rows="2" placeholder="Describe what happened..." class="w-full p-2.5 rounded-xl bg-brand-dark border border-white/10 text-white resize-none"></textarea>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-500 text-white font-extrabold text-xs hover:bg-rose-600 transition">Send Report</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 7: HELP, SHORTCUTS, QR, TRAILER, LIGHTBOX, LEGAL, DMCA -->
+    <!-- ========================================== -->
+    <div id="helpModal" onclick="if(event.target===this) closeModal('helpModal')" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="relative w-full max-w-lg rounded-3xl bg-brand-card border border-white/10 p-6 space-y-3 shadow-2xl text-left text-xs">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-white"><i class="fa-solid fa-circle-question text-brand-gold mr-2"></i>How to Download & Play MKV / 4K</h3>
+                <button onclick="closeModal('helpModal')" class="text-brand-muted hover:text-white"><i class="fa-solid fa-xmark text-sm"></i></button>
+            </div>
+            <div class="space-y-2 text-brand-muted leading-relaxed">
+                <p><b class="text-white">1. Best Speed:</b> Use <b>FAST DOWNLOAD (8X)</b> with Chrome, ADM (Android), or IDM (Windows) for multi-socket speed.</p>
+                <p><b class="text-white">2. Low Data (144p–360p):</b> Select <b>144p / 240p / 360p</b> inside any movie or episode modal to stream or download in minimal mobile data.</p>
+                <p><b class="text-white">3. Dual Audio / MKV on Phone:</b> If browser video has no audio on HEVC/AC3 MKV files, use <b>VLC / MX Player</b> mirror or click <b>TG BOT</b>.</p>
+                <p><b class="text-white">4. Render Cold Start:</b> First request after idle may take 10–20 seconds while the cloud streamer wakes up.</p>
+            </div>
+            <button onclick="closeModal('helpModal')" class="w-full py-2 rounded-xl bg-brand-gold text-black font-bold">Got It</button>
+        </div>
+    </div>
+
+    <div id="shortcutsModal" onclick="if(event.target===this) closeModal('shortcutsModal')" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="relative w-full max-w-sm rounded-3xl bg-brand-card border border-white/10 p-6 space-y-3 shadow-2xl text-left text-xs">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-white">Keyboard Shortcuts</h3>
+                <button onclick="closeModal('shortcutsModal')" class="text-brand-muted hover:text-white"><i class="fa-solid fa-xmark text-sm"></i></button>
+            </div>
+            <div class="space-y-2">
+                <div class="flex justify-between"><span>Focus Search</span><kbd class="px-2 py-0.5 rounded bg-white/10 font-mono text-brand-gold">/</kbd></div>
+                <div class="flex justify-between"><span>Surprise Me (Random)</span><kbd class="px-2 py-0.5 rounded bg-white/10 font-mono text-brand-gold">R</kbd></div>
+                <div class="flex justify-between"><span>Open My Watchlist Hub</span><kbd class="px-2 py-0.5 rounded bg-white/10 font-mono text-brand-gold">W</kbd></div>
+                <div class="flex justify-between"><span>Switch Theme</span><kbd class="px-2 py-0.5 rounded bg-white/10 font-mono text-brand-gold">T</kbd></div>
+                <div class="flex justify-between"><span>Shortcuts Help</span><kbd class="px-2 py-0.5 rounded bg-white/10 font-mono text-brand-gold">?</kbd></div>
+                <div class="flex justify-between"><span>Close Any Modal</span><kbd class="px-2 py-0.5 rounded bg-white/10 font-mono text-brand-gold">Esc</kbd></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="qrModal" onclick="if(event.target===this) closeModal('qrModal')" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="relative w-full max-w-xs rounded-3xl bg-brand-card border border-brand-gold/30 p-6 space-y-3 shadow-2xl text-center">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold text-white">Scan on Phone</h3>
+                <button onclick="closeModal('qrModal')" class="text-brand-muted hover:text-white"><i class="fa-solid fa-xmark text-sm"></i></button>
+            </div>
+            <img id="qrCodeImg" src="" alt="QR Code" class="w-48 h-48 mx-auto rounded-xl bg-white p-2">
+            <p id="qrLabelText" class="text-[11px] text-brand-muted break-all"></p>
+        </div>
+    </div>
+
+    <div id="trailerModal" onclick="if(event.target===this) closeModal('trailerModal')" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="relative w-full max-w-lg rounded-3xl bg-brand-card border border-white/10 p-6 space-y-4 shadow-2xl text-center">
+            <div class="flex items-center justify-between">
+                <h3 id="trailerModalTitle" class="text-sm font-bold text-white">Official Trailer</h3>
+                <button onclick="closeModal('trailerModal')" class="text-brand-muted hover:text-white"><i class="fa-solid fa-xmark text-sm"></i></button>
+            </div>
+            <p class="text-xs text-brand-muted">Watch the official trailer on YouTube for full HD playback without embed restrictions.</p>
+            <a id="trailerYoutubeBtn" href="#" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs transition">
+                <i class="fa-brands fa-youtube text-base"></i><span>Open Official Trailer on YouTube</span>
+            </a>
+        </div>
+    </div>
+
+    <div id="posterLightbox" onclick="closeModal('posterLightbox')" class="hidden fixed inset-0 z-[60] bg-black/95 flex items-center justify-center p-4 cursor-zoom-out">
+        <img id="lightboxImg" src="" referrerpolicy="no-referrer" alt="Poster Zoom" class="max-h-[90vh] max-w-full rounded-2xl shadow-2xl border border-white/20">
+    </div>
+
+    <div id="legalModal" onclick="if(event.target===this) closeModal('legalModal')" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
         <div class="relative w-full max-w-lg rounded-3xl bg-brand-card border border-white/10 p-6 space-y-3 shadow-2xl text-left">
             <div class="flex items-center justify-between">
                 <h3 class="text-sm font-bold text-white">Rights-Verification System</h3>
@@ -570,10 +1157,7 @@ html_content = f'''<!DOCTYPE html>
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- MODAL 5: DMCA COMPLIANCE                   -->
-    <!-- ========================================== -->
-    <div id="dmcaModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div id="dmcaModal" onclick="if(event.target===this) closeModal('dmcaModal')" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
         <div class="relative w-full max-w-lg rounded-3xl bg-brand-card border border-white/10 p-6 space-y-3 shadow-2xl text-left">
             <div class="flex items-center justify-between">
                 <h3 class="text-sm font-bold text-white">DMCA Takedown & Copyright Notice</h3>
@@ -596,14 +1180,70 @@ html_content = f'''<!DOCTYPE html>
     <script>
         let MOVIES_CATALOG = {catalog_json};
 
+        // Core UI & Player State
         let selectedMovie = null;
+        let selectedSeasonKey = null;
+        let selectedEpisodeObj = null;
+        let selectedVariantObj = null;
+        let activeMirrorMode = 'primary';
         let currentSlide = 0;
         let sliderInterval = null;
+        let sliderPaused = false;
         let activeCategory = '';
+        let activeQuality = '';
         let selectedYear = null;
         let selectedMonth = null;
+        let currentGridItems = [];
+        let currentGridRendered = 0;
+        const IS_LOW_END_DEVICE = Boolean(
+            (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
+            (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+            (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+        );
+        const savedLitePref = localStorage.getItem('cinevibe_lite_mode');
+        let liteMode = savedLitePref === null ? IS_LOW_END_DEVICE : (savedLitePref === '1');
+        if (liteMode) document.body.classList.add('lite-mode');
+        const GRID_PAGE_SIZE = liteMode ? 32 : 48;
+        let searchDebounceTimer = null;
+        let remoteSearchAbort = null;
+        let titleFilesAbort = null;
+        let toastTimer = null;
+        let toastUndoFn = null;
+        let deferredPwaPrompt = null;
+
+        // Pro Discovery Facet Filters & View Preferences
+        let facetFilters = {{ lang: '', genre: '', ott: '', format: '', size: '', alpha: '' }};
+        let sortOrder = 'default';
+        let dualAudioOnly = false;
+        let noCamOnly = false;
+        let dataSaverMode = localStorage.getItem('cinevibe_data_saver') === '1';
+        let familySafeMode = localStorage.getItem('cinevibe_family_safe') === '1';
+        let viewMode = localStorage.getItem('cinevibe_view_mode') || 'grid';
+        let gridDensity = parseInt(localStorage.getItem('cinevibe_grid_density') || '5', 10);
+        let activeTheme = localStorage.getItem('cinevibe_theme') || 'default';
+
+        // Personal Hub LocalStorage Stores
+        function loadStore(key, fallback) {{
+            try {{
+                const v = localStorage.getItem(key);
+                return v ? JSON.parse(v) : fallback;
+            }} catch (e) {{ return fallback; }}
+        }}
+        function saveStore(key, val) {{
+            try {{ localStorage.setItem(key, JSON.stringify(val)); }} catch (e) {{}}
+        }}
+
+        let userWatchlist = loadStore('cinevibe_watchlist', []);
+        let userWatched = loadStore('cinevibe_watched', {{}});
+        let userContinue = loadStore('cinevibe_continue', []);
+        let userDownloads = loadStore('cinevibe_downloads', []);
+        let userRatings = loadStore('cinevibe_ratings', {{}});
+        let userNotes = loadStore('cinevibe_notes', {{}});
+        let userRequests = loadStore('cinevibe_requests', []);
+        let recentSearches = loadStore('cinevibe_recent_searches', []);
+
         const DEFAULT_BOT_URL = 'https://telegram-filter-bot-aq9k.onrender.com';
-        let savedBotUrl = (localStorage.getItem('cinevibe_bot_url') || '').trim().replace(/\/+$/, '');
+        let savedBotUrl = (localStorage.getItem('cinevibe_bot_url') || '').trim().replace(/\\/+$/, '');
         if (!savedBotUrl || savedBotUrl.includes('127.0.0.1') || savedBotUrl.includes('localhost') || savedBotUrl === 'https://telegram-filter-bot.onrender.com') {{
             savedBotUrl = DEFAULT_BOT_URL;
             localStorage.setItem('cinevibe_bot_url', savedBotUrl);
@@ -611,12 +1251,99 @@ html_content = f'''<!DOCTYPE html>
         let botBaseUrl = savedBotUrl;
         let geminiApiKey = localStorage.getItem('cinevibe_gemini_key') || '';
 
+        function escapeHtml(str) {{
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }}
+
+        function escapeAttr(str) {{
+            return escapeHtml(str).replace(/`/g, '&#96;');
+        }}
+
+        function svgPosterUrl(title, year, quality) {{
+            const rawTitle = String(title || 'CineVibe').replace(/[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|(?<![\\uD800-\\uDBFF])[\\uDC00-\\uDFFF]/g, '');
+            const chars = Array.from(rawTitle);
+            const shortTitle = chars.length > 22 ? chars.slice(0, 20).join('') + '...' : rawTitle;
+            const safeTitle = escapeHtml(shortTitle);
+            const safeSub = escapeHtml(`${{year || 'CineVibe'}} • ${{quality || 'HD'}}`);
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450"><rect width="300" height="450" fill="#121212"/><rect x="12" y="12" width="276" height="426" fill="none" stroke="#FFC928" stroke-width="1.5" opacity="0.35" rx="12"/><circle cx="150" cy="160" r="38" fill="#FFC928" opacity="0.15"/><path d="M142 145 L164 160 L142 175 Z" fill="#FFC928"/><text x="150" y="240" font-family="sans-serif" font-weight="800" font-size="18" fill="#FFFFFF" text-anchor="middle">${{safeTitle}}</text><text x="150" y="270" font-family="sans-serif" font-weight="600" font-size="13" fill="#FFC928" text-anchor="middle">${{safeSub}}</text><text x="150" y="385" font-family="sans-serif" font-weight="500" font-size="11" fill="#888888" text-anchor="middle">CINEVIBE CINEMA</text></svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }}
+
+        // Parse size string like "2.65 GB" or "341.69 MB" into MB
+        function parseSizeMb(m) {{
+            if (m && typeof m.file_size === 'number' && m.file_size > 0) return m.file_size / (1024 * 1024);
+            const txt = String((m && (m.file_size_human || m.s)) || '');
+            const match = txt.match(/([0-9]+(?:\\.[0-9]+)?)\\s*(GB|GiB|MB|MiB|KB)/i);
+            if (!match) return 1000;
+            const val = parseFloat(match[1]);
+            const unit = match[2].toUpperCase();
+            if (unit.startsWith('G')) return val * 1024;
+            if (unit.startsWith('K')) return val / 1024;
+            return val;
+        }}
+
+        // Parse MediaInfo technical metadata from filename
+        function parseMediaTechInfo(fn, sizeHuman) {{
+            const s = String(fn || '');
+            const codec = /x265|hevc/i.test(s) ? 'x265 HEVC' : /av1/i.test(s) ? 'AV1' : /x264|h\\.?264|avc/i.test(s) ? 'H.264 / x264' : 'MP4 / MKV';
+            const depth = /10\\s*bit/i.test(s) ? '10-Bit HDR' : '8-Bit';
+            const audio = /atmos/i.test(s) ? 'Dolby Atmos' : /ddp\\s*5|dd5/i.test(s) ? 'DDP 5.1' : /aac/i.test(s) ? 'AAC Stereo' : 'Multi-Audio';
+            const source = /bluray|brrip/i.test(s) ? 'BluRay' : /web[- ]?dl/i.test(s) ? 'WEB-DL' : /webrip/i.test(s) ? 'WEBRip' : /hdrip/i.test(s) ? 'HDRip' : /predvd|hdtc|cam/i.test(s) ? 'Theater Print' : 'Digital HD';
+            const subs = /esub|sub/i.test(s) ? 'ESub Included' : 'Standard';
+            const isDual = /dual|multi|hindi.*english|english.*hindi/i.test(s);
+            const mb = parseSizeMb({{ file_size_human: sizeHuman }});
+            const sec5g = Math.max(1, Math.round(mb / 12)); // ~12 MB/s (100 Mbps)
+            const eta = sec5g < 60 ? `~${{sec5g}}s (5G)` : `~${{Math.round(sec5g / 60)}}m (5G)`;
+            return {{ codec, depth, audio, source, subs, isDual, eta, mb }};
+        }}
+
+        function getSearchHaystack(m) {{
+            return `${{m.title || ''}} ${{m.file_name || ''}} ${{m.overview || ''}} ${{(m.genres || []).join(' ')}} ${{(m.languages || []).join(' ')}} ${{m.director || ''}} ${{(m.cast || []).join(' ')}}`.toLowerCase();
+        }}
+
+        function renderYearPills() {{
+            const container = document.getElementById('yearPillsContainer');
+            if (!container) return;
+            const yearsSet = new Set();
+            MOVIES_CATALOG.forEach(m => {{
+                const y = parseInt(m.year, 10);
+                if (!isNaN(y) && y > 1900) yearsSet.add(y);
+            }});
+            const years = Array.from(yearsSet).sort((a, b) => b - a);
+            let html = `<span class="text-brand-muted font-semibold shrink-0 text-[11px]">Year:</span>`;
+            html += `<button onclick="filterByYear(null)" id="yearPillAll" class="px-2.5 py-1 rounded-lg ${{selectedYear === null ? 'bg-brand-gold text-black font-bold' : 'bg-white/5 hover:bg-white/10 text-white font-semibold'}} shrink-0 year-pill">All Years</button>`;
+            years.forEach(y => {{
+                const isActive = Number(selectedYear) === y;
+                html += `<button onclick="filterByYear(${{y}})" id="yearPill${{y}}" class="px-2.5 py-1 rounded-lg ${{isActive ? 'bg-brand-gold text-black font-bold' : 'bg-white/5 hover:bg-white/10 text-white font-semibold'}} shrink-0 year-pill">${{y}}</button>`;
+            }});
+            container.innerHTML = html;
+        }}
+
+        function renderAzIndexBar() {{
+            const bar = document.getElementById('azIndexBar');
+            if (!bar) return;
+            const letters = ['', '#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
+            bar.innerHTML = `<span class="text-brand-muted font-semibold shrink-0 mr-1">A-Z:</span>` + letters.map(ch => {{
+                const label = ch === '' ? 'All' : ch;
+                const isAct = facetFilters.alpha === ch;
+                return `<button onclick="setAlphaFilter('${{ch}}')" class="px-2 py-0.5 rounded ${{isAct ? 'bg-brand-gold text-black font-bold' : 'bg-white/5 hover:bg-white/15 text-gray-300'}} shrink-0 transition">${{label}}</button>`;
+            }}).join('');
+        }}
+
         // Auto-Sync Dynamic Catalog from Bot API or updated JSON
         async function autoSyncLiveCatalog() {{
             try {{
                 let res = null;
                 try {{
-                    res = await fetch(`${{botBaseUrl}}/api/catalog`);
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), 7000);
+                    res = await fetch(`${{botBaseUrl}}/api/catalog`, {{ signal: controller.signal }});
+                    clearTimeout(timer);
                 }} catch (e) {{}}
                 if (!res || !res.ok) {{
                     res = await fetch('/catalog.json?v=' + Date.now());
@@ -624,15 +1351,37 @@ html_content = f'''<!DOCTYPE html>
                 if (res && res.ok) {{
                     const data = await res.json();
                     if (Array.isArray(data) && data.length > 0) {{
-                        MOVIES_CATALOG = data;
+                        const localById = new Map(MOVIES_CATALOG.map(m => [m.id, m]));
+                        MOVIES_CATALOG = data.map(remote => {{
+                            const local = localById.get(remote.id);
+                            if (!local) return remote;
+                            const hasRemoteSeasons = remote.seasons && Object.keys(remote.seasons).length > 0;
+                            const hasRemoteVariants = Array.isArray(remote.variants) && remote.variants.length > 1;
+                            return {{
+                                ...remote,
+                                seasons: hasRemoteSeasons ? remote.seasons : local.seasons,
+                                variants: hasRemoteVariants ? remote.variants : (local.variants || remote.variants),
+                                resolutions: (Array.isArray(remote.resolutions) && remote.resolutions.length > 1) ? remote.resolutions : (local.resolutions || remote.resolutions),
+                                file_id: (!hasRemoteSeasons && local.seasons && local.file_id) ? local.file_id : (remote.file_id || local.file_id),
+                                file_name: (!hasRemoteSeasons && local.seasons && local.file_name) ? local.file_name : (remote.file_name || local.file_name),
+                                category: local.category || remote.category,
+                                type: local.type || remote.type
+                            }};
+                        }});
+                        renderYearPills();
                         initSlider();
                         renderSections();
+                        const curQ = document.getElementById('searchInput')?.value?.trim();
+                        if (curQ) handleSearch(curQ);
+                        else if (hasAnyFilterActive()) applyBrowseFilters(false);
                     }}
                 }}
             }} catch (err) {{}}
         }}
 
         let FULL_DB_INDEX = [];
+        let LIVE_SEARCH_CACHE = new Map();
+        let TITLE_FILES_CACHE = new Map();
         let isDbIndexLoaded = false;
         async function loadFullDatabaseIndex() {{
             try {{
@@ -640,10 +1389,11 @@ html_content = f'''<!DOCTYPE html>
                 if (res && res.ok) {{
                     FULL_DB_INDEX = await res.json();
                     isDbIndexLoaded = true;
+                    const banner = document.getElementById('liveStatsBanner');
+                    if (banner) banner.innerText = `${{FULL_DB_INDEX.length.toLocaleString()}}+ Grouped Titles • 86,164+ Cloud Files • Episode-Wise Web Series • 144p–4K Streams`;
                     const curQ = document.getElementById('searchInput')?.value?.trim();
-                    if (curQ) {{
-                        handleSearch(curQ);
-                    }}
+                    if (curQ) handleSearch(curQ);
+                    else if (hasAnyFilterActive()) applyBrowseFilters(false);
                 }}
             }} catch (err) {{}}
         }}
@@ -653,24 +1403,183 @@ html_content = f'''<!DOCTYPE html>
             document.getElementById('botBaseUrlInput').value = botBaseUrl;
             document.getElementById('geminiApiKeyInput').value = geminiApiKey;
 
-            // Auto-check if we should auto-enter if visited from gateway or query
+            applyTheme(activeTheme, false);
+            syncLiteModeUI();
+            updateWatchlistBadge();
+            renderRecentSearches();
+            renderAzIndexBar();
+            syncToggleButtonsUI();
+            applyGridLayoutClasses();
+            checkConnectionHint();
+
             const urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.get('utm') || urlParams.get('explore') || window.location.hash) {{
+            if (urlParams.get('utm') || urlParams.get('explore') || urlParams.get('movie') || urlParams.get('cat') || urlParams.get('q') || window.location.hash) {{
                 enterMainPlatform();
             }}
 
-            // Register PWA service worker
+            window.addEventListener('beforeinstallprompt', (e) => {{
+                e.preventDefault();
+                deferredPwaPrompt = e;
+                document.getElementById('pwaInstallBtn')?.classList.remove('hidden');
+            }});
+
+            let scrollTicking = false;
+            let scrollTopVisible = false;
+            window.addEventListener('scroll', () => {{
+                if (scrollTicking) return;
+                scrollTicking = true;
+                requestAnimationFrame(() => {{
+                    scrollTicking = false;
+                    const shouldShow = window.scrollY > 500;
+                    if (shouldShow !== scrollTopVisible) {{
+                        scrollTopVisible = shouldShow;
+                        const btn = document.getElementById('scrollTopBtn');
+                        if (btn) btn.classList.toggle('hidden', !shouldShow);
+                    }}
+                }});
+            }}, {{ passive: true }});
+
+            document.addEventListener('click', (e) => {{
+                const wrap = document.getElementById('searchAutocomplete');
+                const inp = document.getElementById('searchInput');
+                if (wrap && !wrap.contains(e.target) && e.target !== inp) {{
+                    hideSearchAutocomplete();
+                }}
+            }});
+
+            // Global Keyboard Shortcuts
+            document.addEventListener('keydown', (e) => {{
+                const tag = (e.target && e.target.tagName) || '';
+                const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+                if (e.key === 'Escape') {{
+                    ['movieDetailsModal', 'aiModal', 'settingsModal', 'libraryHubModal', 'requestModal', 'reportModal', 'helpModal', 'shortcutsModal', 'qrModal', 'trailerModal', 'posterLightbox', 'legalModal', 'dmcaModal'].forEach(closeModal);
+                    hideSearchAutocomplete();
+                    return;
+                }}
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {{
+                    e.preventDefault();
+                    enterMainPlatform();
+                    document.getElementById('searchInput').focus();
+                    return;
+                }}
+                if (isTyping) return;
+                if (e.key === '/') {{
+                    e.preventDefault();
+                    enterMainPlatform();
+                    document.getElementById('searchInput').focus();
+                }} else if (e.key === '?') {{
+                    openModal('shortcutsModal');
+                }} else if (e.key.toLowerCase() === 'r') {{
+                    surpriseMe();
+                }} else if (e.key.toLowerCase() === 'w') {{
+                    openLibraryHub('watchlist');
+                }} else if (e.key.toLowerCase() === 't') {{
+                    cycleTheme();
+                }}
+            }});
+
             if ('serviceWorker' in navigator) {{
                 navigator.serviceWorker.register('/sw.js').catch(() => {{}});
             }}
 
+            renderYearPills();
             initSlider();
             renderSections();
             autoSyncLiveCatalog();
             loadFullDatabaseIndex();
+            checkStreamerHealth(false);
+
+            // Handle deep-link URL params (?cat=..., ?q=..., ?movie=...)
+            if (urlParams.get('cat')) setCategory(urlParams.get('cat'));
+            if (urlParams.get('q')) {{
+                document.getElementById('searchInput').value = urlParams.get('q');
+                handleSearch(urlParams.get('q'));
+            }}
+            if (urlParams.get('movie')) {{
+                setTimeout(() => openMovieDetails(urlParams.get('movie')), 200);
+            }}
         }});
 
-        // Navigation Switching
+        function triggerPwaInstall() {{
+            if (!deferredPwaPrompt) return;
+            deferredPwaPrompt.prompt();
+            deferredPwaPrompt.userChoice.finally(() => {{
+                deferredPwaPrompt = null;
+                document.getElementById('pwaInstallBtn')?.classList.add('hidden');
+            }});
+        }}
+
+        function checkConnectionHint() {{
+            try {{
+                const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+                if (conn && (conn.saveData || ['slow-2g', '2g', '3g'].includes(conn.effectiveType))) {{
+                    const badge = document.getElementById('networkHintBadge');
+                    if (badge) {{
+                        badge.innerText = '📶 Slow network? Tap for 360p Data Saver';
+                        badge.classList.remove('hidden');
+                    }}
+                }}
+            }} catch (e) {{}}
+        }}
+
+        async function checkStreamerHealth(manual = false) {{
+            const dot = document.getElementById('headerPingDot');
+            const txt = document.getElementById('headerPingText');
+            const t0 = performance.now();
+            try {{
+                const ctrl = new AbortController();
+                const t = setTimeout(() => ctrl.abort(), 7000);
+                const res = await fetch(`${{botBaseUrl}}/api/catalog`, {{ method: 'HEAD', signal: ctrl.signal }});
+                clearTimeout(t);
+                const ms = Math.round(performance.now() - t0);
+                if (res.ok) {{
+                    if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+                    if (txt) txt.innerText = `${{ms}}ms`;
+                    if (manual) showToast(`Cloud Streamer Online (${{ms}}ms)`);
+                }} else {{
+                    if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+                    if (txt) txt.innerText = 'Waking';
+                    if (manual) showToast(`Streamer waking up (HTTP ${{res.status}})`, true);
+                }}
+            }} catch (e) {{
+                if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
+                if (txt) txt.innerText = 'Sleep';
+                if (manual) showToast('Cloud streamer is sleeping or unreachable.', true);
+            }}
+        }}
+
+        function syncLiteModeUI() {{
+            document.body.classList.toggle('lite-mode', liteMode);
+            const btn = document.getElementById('liteModeToggleBtn');
+            if (btn) {{
+                btn.innerText = liteMode ? 'ON (Smooth)' : 'OFF (Effects)';
+                btn.className = liteMode
+                    ? 'px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold text-[11px] shrink-0'
+                    : 'px-3 py-1 rounded-lg bg-white/10 text-white font-bold text-[11px] shrink-0';
+            }}
+        }}
+
+        function toggleLiteMode() {{
+            liteMode = !liteMode;
+            localStorage.setItem('cinevibe_lite_mode', liteMode ? '1' : '0');
+            syncLiteModeUI();
+            showToast(liteMode ? 'Smooth Lite Mode ON (Zero blur for 60fps scroll)' : 'Full Glass Effects ON');
+        }}
+
+        function applyTheme(name, notify = true) {{
+            activeTheme = name || 'default';
+            document.body.classList.remove('theme-oled', 'theme-midnight', 'theme-crimson');
+            if (activeTheme !== 'default') document.body.classList.add(`theme-${{activeTheme}}`);
+            localStorage.setItem('cinevibe_theme', activeTheme);
+            if (notify) showToast(`Theme switched to ${{activeTheme.toUpperCase()}}`);
+        }}
+
+        function cycleTheme() {{
+            const order = ['default', 'oled', 'midnight', 'crimson'];
+            const next = order[(order.indexOf(activeTheme) + 1) % order.length];
+            applyTheme(next, true);
+        }}
+
         function enterMainPlatform() {{
             document.getElementById('landingPage').classList.add('hidden');
             document.getElementById('mainPlatform').classList.remove('hidden');
@@ -685,34 +1594,37 @@ html_content = f'''<!DOCTYPE html>
 
         // Slider Setup
         function initSlider() {{
-            const featured = MOVIES_CATALOG.filter(m => m.featured);
+            let featured = MOVIES_CATALOG.filter(m => m.featured);
+            if (featured.length === 0) featured = MOVIES_CATALOG.slice(0, 8);
             if (featured.length === 0) return;
 
             updateSliderContent(0);
 
             const dots = document.getElementById('sliderDots');
             dots.innerHTML = featured.map((_, i) => `
-                <button onclick="goToSlide(${{i}})" class="w-2 h-2 rounded-full transition-all ${{i === 0 ? 'w-6 bg-brand-gold' : 'bg-white/40'}}"></button>
+                <button onclick="goToSlide(${{i}})" aria-label="Slide ${{i + 1}}" class="w-2 h-2 rounded-full transition-all ${{i === 0 ? 'w-6 bg-brand-gold' : 'bg-white/40'}}"></button>
             `).join('');
 
             if (sliderInterval) clearInterval(sliderInterval);
-            sliderInterval = setInterval(nextSlide, 6000);
+            if (!sliderPaused) sliderInterval = setInterval(nextSlide, 6000);
         }}
 
         function updateSliderContent(index) {{
-            const featured = MOVIES_CATALOG.filter(m => m.featured);
+            let featured = MOVIES_CATALOG.filter(m => m.featured);
+            if (featured.length === 0) featured = MOVIES_CATALOG.slice(0, 8);
+            if (!featured[index]) index = 0;
             if (!featured[index]) return;
             const m = featured[index];
             currentSlide = index;
 
-            document.getElementById('sliderBackground').style.backgroundImage = `url('${{m.backdrop_url || m.poster_url}}')`;
-            document.getElementById('sliderTitle').innerText = m.title;
-            document.getElementById('sliderDesc').innerText = m.overview;
-            document.getElementById('sliderQuality').innerText = m.quality;
-            document.getElementById('sliderRatingVal').innerText = m.rating;
-            document.getElementById('sliderBadge').innerText = m.year >= 2024 ? 'LATEST RELEASE' : 'TRENDING NOW';
+            const bgUrl = m.backdrop_url || m.poster_url || svgPosterUrl(m.title, m.year, m.quality);
+            document.getElementById('sliderBackground').style.backgroundImage = `url("${{bgUrl.replace(/"/g, '%22')}}")`;
+            document.getElementById('sliderTitle').innerText = m.title || 'Featured Cinema';
+            document.getElementById('sliderDesc').innerText = m.overview || '';
+            document.getElementById('sliderQuality').innerText = m.quality || '1080p FHD';
+            document.getElementById('sliderRatingVal').innerText = m.rating ?? '8.0';
+            document.getElementById('sliderBadge').innerText = Number(m.year) >= 2024 ? 'LATEST RELEASE' : 'TRENDING NOW';
 
-            // Update dots
             const dots = document.getElementById('sliderDots').children;
             for (let i = 0; i < dots.length; i++) {{
                 dots[i].className = i === index 
@@ -722,376 +1634,1710 @@ html_content = f'''<!DOCTYPE html>
         }}
 
         function nextSlide() {{
-            const featured = MOVIES_CATALOG.filter(m => m.featured);
-            let next = (currentSlide + 1) % featured.length;
-            updateSliderContent(next);
+            let featured = MOVIES_CATALOG.filter(m => m.featured);
+            if (featured.length === 0) featured = MOVIES_CATALOG.slice(0, 8);
+            if (featured.length === 0) return;
+            updateSliderContent((currentSlide + 1) % featured.length);
+        }}
+
+        function prevSlide() {{
+            let featured = MOVIES_CATALOG.filter(m => m.featured);
+            if (featured.length === 0) featured = MOVIES_CATALOG.slice(0, 8);
+            if (featured.length === 0) return;
+            updateSliderContent((currentSlide - 1 + featured.length) % featured.length);
+        }}
+
+        function toggleSliderPause() {{
+            sliderPaused = !sliderPaused;
+            const btn = document.getElementById('sliderPauseBtn');
+            if (sliderPaused) {{
+                if (sliderInterval) clearInterval(sliderInterval);
+                if (btn) btn.innerHTML = '<i class="fa-solid fa-play"></i>';
+                showToast('Hero slider paused');
+            }} else {{
+                if (sliderInterval) clearInterval(sliderInterval);
+                sliderInterval = setInterval(nextSlide, 6000);
+                if (btn) btn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+                showToast('Hero slider resumed');
+            }}
         }}
 
         function goToSlide(index) {{
             updateSliderContent(index);
             if (sliderInterval) clearInterval(sliderInterval);
-            sliderInterval = setInterval(nextSlide, 6000);
+            if (!sliderPaused) sliderInterval = setInterval(nextSlide, 6000);
         }}
 
         function openSliderMovie() {{
-            const featured = MOVIES_CATALOG.filter(m => m.featured);
-            if (featured[currentSlide]) {{
-                openMovieDetails(featured[currentSlide].id);
-            }}
+            let featured = MOVIES_CATALOG.filter(m => m.featured);
+            if (featured.length === 0) featured = MOVIES_CATALOG.slice(0, 8);
+            if (featured[currentSlide]) openMovieDetails(featured[currentSlide].id);
         }}
 
-        // Homepage Movie Sections
+        function surpriseMe() {{
+            enterMainPlatform();
+            const pool = currentGridItems.length > 0 ? currentGridItems : MOVIES_CATALOG;
+            if (!pool.length) return;
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+            showToast(`Lucky Pick: ${{pick.title}}!`);
+            openMovieDetails(pick.id);
+        }}
+
+        // Homepage Movie & Series Sections (Strictly Separated + Personal Shelves)
         function renderSections() {{
             const container = document.getElementById('sectionsContainer');
+            let html = '';
+
+            // 1. Continue Watching Shelf
+            if (userContinue.length > 0) {{
+                html += renderShelfHtml('▶️ Continue Watching', userContinue.slice(0, 12), "openLibraryHub('continue')");
+            }}
+
+            // 2. My Watchlist Shelf
+            if (userWatchlist.length > 0) {{
+                html += renderShelfHtml('❤️ My Saved Watchlist', userWatchlist.slice(0, 12), "openLibraryHub('watchlist')");
+            }}
+
             const sections = {{
-                "latest_releases": {{ title: "✨ Latest 2024 Releases", filter: m => m.year >= 2024 }},
-                "popular_movies": {{ title: "💎 Popular 4K Ultra HD Movies", filter: m => m.quality.includes('4K') }},
-                "kdramas": {{ title: "👑 Royal K-Dramas & Romances", filter: m => m.category === 'kdrama' }},
-                "anime": {{ title: "⚔️ Action & Dark Fantasy Anime", filter: m => m.category === 'anime' }},
-                "bollywood": {{ title: "🍿 Bollywood Blockbusters", filter: m => m.category === 'bollywood' }},
-                "south": {{ title: "🌴 South Indian Cinema", filter: m => m.category === 'south' }},
-                "series": {{ title: "📺 Popular Binge Web Series", filter: m => m.category === 'series' }},
-                "turbo": {{ title: "⚡ High-Speed Direct Downloads", filter: m => true }}
+                "latest": {{ title: "✨ Latest 2024–2026 Releases", filter: m => Number(m.year) >= 2024 }},
+                "movies": {{ title: "🎬 Popular Movies (144p to 4K)", filter: m => matchesCategory(m, 'movies') }},
+                "series": {{ title: "📺 Web Series (Episode-Wise)", filter: m => m.category === 'series' }},
+                "anime": {{ title: "⚔️ Action & Fantasy Anime", filter: m => m.category === 'anime' }},
+                "kdrama": {{ title: "👑 Royal K-Dramas & Romances", filter: m => m.category === 'kdrama' }},
+                "top_rated": {{ title: "⭐ Top Rated 8.0+ Gems", filter: m => Number(m.rating) >= 8.0 }},
+                "mini_size": {{ title: "📶 Small Size (<600 MB) Data Saver", filter: m => parseSizeMb(m) <= 600 }},
+                "4k": {{ title: "💎 4K Ultra HD Collection", filter: m => matchesCategory(m, '4k') }},
+                "bollywood": {{ title: "🍿 Bollywood Blockbusters", filter: m => matchesCategory(m, 'bollywood') }},
+                "hollywood": {{ title: "🌎 Hollywood Cinema", filter: m => matchesCategory(m, 'hollywood') }},
+                "south": {{ title: "🌴 South Indian Cinema", filter: m => matchesCategory(m, 'south') }}
             }};
 
-            let html = '';
             for (const [key, sec] of Object.entries(sections)) {{
-                const list = MOVIES_CATALOG.filter(sec.filter);
+                const list = MOVIES_CATALOG.filter(m => (!familySafeMode || !isAdultRisk(m)) && sec.filter(m));
                 if (list.length === 0) continue;
-
-                html += `
-                    <div class="space-y-4">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-lg sm:text-xl font-bold text-white tracking-wide">${{sec.title}}</h3>
-                            <button onclick="setCategory('${{key === 'popular_movies' ? '4k' : key}}')" class="text-xs text-brand-gold hover:underline font-semibold">View All →</button>
-                        </div>
-                        <div class="flex gap-4 overflow-x-auto no-scrollbar pb-3 pt-1">
-                            ${{list.map(m => createMovieCard(m)).join('')}}
-                        </div>
-                    </div>
-                `;
+                const action = (key === 'top_rated' || key === 'mini_size')
+                    ? (key === 'top_rated' ? "setSortOrder('rating_desc');setCategory('all_catalog')" : "setFacetFilter('size','lt800')")
+                    : `setCategory('${{key}}')`;
+                html += renderShelfHtml(sec.title, list, action);
             }}
             container.innerHTML = html;
         }}
 
-        function handleImageError(img, title, year) {{
-            img.onerror = null;
-            const cleanTitle = title.replace(/"/g, '');
-            img.src = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450"><rect width="300" height="450" fill="%23181818"/><rect x="10" y="10" width="280" height="430" fill="none" stroke="%23FFC928" stroke-width="2" opacity="0.4" rx="8"/><text x="150" y="210" font-family="sans-serif" font-weight="bold" font-size="20" fill="%23FFFFFF" text-anchor="middle">${{encodeURIComponent(cleanTitle)}}</text><text x="150" y="245" font-family="sans-serif" font-size="14" fill="%23FFC928" text-anchor="middle">${{year || 'CineVibe'}}</text></svg>`;
+        function renderShelfHtml(title, list, onclickCode) {{
+            const shelfCap = liteMode ? 12 : 16;
+            const visibleList = list.slice(0, shelfCap);
+            return `
+                <div class="shelf-row space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base sm:text-xl font-bold text-white tracking-wide">${{title}}</h3>
+                        <button onclick="${{onclickCode}}" class="text-xs text-brand-gold hover:underline font-semibold">View All (${{list.length}}) →</button>
+                    </div>
+                    <div class="shelf-track flex gap-3.5 sm:gap-4 overflow-x-auto no-scrollbar pb-3 pt-1">
+                        ${{visibleList.map(m => createMovieCard(m, false)).join('')}}
+                    </div>
+                </div>
+            `;
         }}
 
-        function createMovieCard(m) {{
-            return `
-                <div class="movie-card shrink-0 w-36 sm:w-44 glass-panel rounded-xl overflow-hidden border border-white/5 cursor-pointer flex flex-col" onclick="openMovieDetails('${{m.id}}')">
-                    <div class="relative h-52 sm:h-64 w-full bg-brand-dark overflow-hidden">
-                        <img src="${{m.poster_url}}" referrerpolicy="no-referrer" alt="${{m.title}}" 
-                             onerror="handleImageError(this, '${{m.title.replace(/'/g, "\'")}}', '${{m.year}}')" 
-                             class="w-full h-full object-cover transition duration-300">
-                        <div class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-black/70 backdrop-blur-md text-[10px] font-bold text-brand-gold border border-brand-gold/30">
-                            ${{m.quality.includes('4K') ? '4K UHD' : m.quality.includes('1080p') ? '1080p' : '720p'}}
+        function isAdultRisk(m) {{
+            const txt = getSearchHaystack(m);
+            return /18\\+|adult|uncut\\s*hot|erotic|ullu/.test(txt);
+        }}
+
+        function handleImageError(img) {{
+            if (!img) return;
+            img.onerror = null;
+            const title = img.dataset.title || img.alt || 'CineVibe';
+            const year = img.dataset.year || 'CineVibe';
+            const quality = img.dataset.quality || 'HD';
+            img.src = svgPosterUrl(title, year, quality);
+        }}
+
+        function createMovieCard(m, allowListMode = true) {{
+            const qualityStr = String(m.quality || '1080p');
+            const badgeText = qualityStr.includes('4K') ? '4K UHD' : qualityStr.includes('1440p') ? '2K' : qualityStr.includes('1080p') ? '1080p' : qualityStr.includes('720p') ? '720p' : qualityStr.split(' ')[0];
+            const firstLang = Array.isArray(m.languages) && m.languages.length ? m.languages[0] : (m.category ? m.category.toUpperCase() : 'Cinema');
+            const posterSrc = m.poster_url || svgPosterUrl(m.title, m.year, qualityStr);
+            const isSeries = Boolean(m.tv || m.seasons || m.type === 'series' || m.type === 'kdrama' || m.type === 'anime' || ['series', 'kdrama', 'anime'].includes(m.category));
+            const epCount = m.ep_count || (m.seasons ? Object.values(m.seasons).reduce((a, b) => a + b.length, 0) : 0);
+            const tech = parseMediaTechInfo(m.file_name, m.file_size_human);
+            const inWl = userWatchlist.some(w => w.id === m.id);
+            const isWatched = Boolean(userWatched[m.id]);
+
+            if (allowListMode && viewMode === 'list') {{
+                return `
+                    <div class="col-span-full card-surface rounded-xl border border-white/10 hover:border-brand-gold/50 p-3 flex items-center gap-3.5 cursor-pointer" onclick="openMovieDetails('${{escapeAttr(m.id)}}')">
+                        <img src="${{escapeAttr(posterSrc)}}" referrerpolicy="no-referrer" alt="${{escapeAttr(m.title)}}" data-title="${{escapeAttr(m.title)}}" data-year="${{escapeAttr(m.year)}}" data-quality="${{escapeAttr(badgeText)}}" onerror="handleImageError(this)" loading="lazy" decoding="async" fetchpriority="low" class="w-14 h-20 object-cover rounded-lg shrink-0 bg-brand-dark">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h4 class="text-sm font-bold text-white truncate">${{escapeHtml(m.title)}}</h4>
+                                <span class="px-1.5 py-0.5 rounded bg-brand-gold text-black text-[10px] font-extrabold">${{escapeHtml(badgeText)}}</span>
+                                ${{tech.isDual ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Dual Audio</span>' : ''}}
+                                ${{isSeries ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-bold">${{epCount > 1 ? epCount + ' Eps' : 'Series'}}</span>` : ''}}
+                                ${{isWatched ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">✔ Watched</span>' : ''}}
+                            </div>
+                            <p class="text-[11px] text-brand-muted truncate mt-0.5 font-mono">${{escapeHtml(m.file_name || m.title)}}</p>
+                            <div class="flex items-center gap-3 text-[11px] text-brand-muted mt-1">
+                                <span>⭐ ${{escapeHtml(m.rating ?? '8.0')}}</span>
+                                <span>${{escapeHtml(m.year || '')}}</span>
+                                <span>${{escapeHtml(m.file_size_human || 'HD')}}</span>
+                                <span>${{escapeHtml(tech.source)}} • ${{escapeHtml(tech.codec)}}</span>
+                            </div>
                         </div>
-                        <div class="absolute bottom-2 left-2 px-1.5 py-0.5 rounded bg-black/70 backdrop-blur-md text-[10px] font-semibold text-white flex items-center gap-1">
-                            <i class="fa-solid fa-star text-brand-gold text-[9px]"></i> ${{m.rating}}
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="toggleCardWatchlist(event, '${{escapeAttr(m.id)}}')" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 flex items-center justify-center" title="Watchlist">
+                                <i class="${{inWl ? 'fa-solid text-rose-500' : 'fa-regular text-gray-300'}} fa-heart text-xs"></i>
+                            </button>
+                            <span class="px-3 py-1.5 rounded-lg bg-brand-gold text-black font-bold text-xs">${{isSeries ? 'Episodes' : 'Watch'}}</span>
+                        </div>
+                    </div>
+                `;
+            }}
+
+            const typeBadge = isSeries ? `<span class="px-1.5 py-0.5 rounded bg-brand-gold text-black text-[9px] font-black uppercase">${{epCount > 1 ? epCount + ' Eps' : 'Series'}}</span>` : '';
+            const dualBadge = (!isSeries && tech.isDual) ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/90 text-black text-[9px] font-black uppercase">Dual</span>` : '';
+
+            return `
+                <div class="movie-card group relative shrink-0 w-36 sm:w-44 card-surface rounded-xl overflow-hidden border border-white/5 cursor-pointer flex flex-col" onclick="openMovieDetails('${{escapeAttr(m.id)}}')">
+                    <div class="relative h-52 sm:h-64 w-full bg-brand-dark overflow-hidden">
+                        <img src="${{escapeAttr(posterSrc)}}" referrerpolicy="no-referrer" alt="${{escapeAttr(m.title)}}" 
+                             data-title="${{escapeAttr(m.title)}}" data-year="${{escapeAttr(m.year)}}" data-quality="${{escapeAttr(badgeText)}}"
+                             onerror="handleImageError(this)" 
+                             loading="lazy"
+                             decoding="async"
+                             fetchpriority="low"
+                             class="w-full h-full object-cover">
+                        <div class="absolute top-2 left-2 flex flex-col gap-1 items-start">${{typeBadge}}${{dualBadge}}</div>
+                        <div class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-black/85 text-[10px] font-bold text-brand-gold border border-brand-gold/30">
+                            ${{escapeHtml(badgeText)}}
+                        </div>
+                        <div class="absolute bottom-2 left-2 px-1.5 py-0.5 rounded bg-black/85 text-[10px] font-semibold text-white flex items-center gap-1">
+                            <i class="fa-solid fa-star text-brand-gold text-[9px]"></i> ${{escapeHtml(m.rating ?? '8.0')}}
+                        </div>
+                        <div class="absolute bottom-2 right-2 flex items-center gap-1">
+                            <button onclick="toggleCardWatched(event, '${{escapeAttr(m.id)}}')" class="w-6 h-6 rounded-full bg-black/75 hover:bg-black flex items-center justify-center border border-white/10" title="Mark Watched">
+                                <i class="${{isWatched ? 'fa-solid text-emerald-400' : 'fa-regular text-gray-300'}} fa-circle-check text-[11px]"></i>
+                            </button>
+                            <button onclick="toggleCardWatchlist(event, '${{escapeAttr(m.id)}}')" class="w-6 h-6 rounded-full bg-black/75 hover:bg-black flex items-center justify-center border border-white/10" title="Save Watchlist">
+                                <i class="${{inWl ? 'fa-solid text-rose-500' : 'fa-regular text-gray-300'}} fa-heart text-[11px]"></i>
+                            </button>
                         </div>
                     </div>
                     <div class="p-3 flex flex-col flex-1 justify-between">
                         <div>
-                            <h4 class="text-xs sm:text-sm font-bold text-white line-clamp-1">${{m.title}}</h4>
-                            <span class="text-[11px] text-brand-muted block mt-0.5">${{m.year}} • ${{m.languages[0] || 'Cinema'}}</span>
+                            <h4 class="text-xs sm:text-sm font-bold text-white line-clamp-1">${{escapeHtml(m.title)}}</h4>
+                            <span class="text-[11px] text-brand-muted block mt-0.5">${{escapeHtml(m.year || '')}} • ${{escapeHtml(firstLang)}}</span>
                         </div>
-                        <div class="mt-2.5 pt-2 border-t border-white/5 flex items-center justify-between text-[10px] text-brand-muted">
-                            <span>${{m.file_size_human}}</span>
-                            <span class="text-brand-gold font-bold">Watch →</span>
+                        <div class="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[10px] text-brand-muted">
+                            <span>${{escapeHtml(m.file_size_human || 'HD')}}</span>
+                            <span class="text-brand-gold font-bold">${{isSeries ? 'Episodes →' : 'Watch →'}}</span>
                         </div>
                     </div>
                 </div>
             `;
         }}
 
-        // Categories & Calendar Filtering
+        // Categories, Quality, Facets & Calendar Filtering
+        function toggleAdvancedFilters() {{
+            const panel = document.getElementById('advancedFiltersPanel');
+            if (panel) panel.classList.toggle('hidden');
+        }}
+
         function toggleCalendarSection() {{
             const el = document.getElementById('calendarFilterSection');
-            el.scrollIntoView({{ behavior: 'smooth' }});
+            if (el) el.scrollIntoView({{ behavior: 'smooth', block: 'center' }});
+        }}
+
+        function syncToggleButtonsUI() {{
+            const map = [
+                ['btnDualOnly', dualAudioOnly],
+                ['btnNoCam', noCamOnly],
+                ['btnDataSaver', dataSaverMode],
+                ['btnFamilySafe', familySafeMode]
+            ];
+            map.forEach(([id, on]) => {{
+                const b = document.getElementById(id);
+                if (!b) return;
+                b.className = on
+                    ? 'px-2.5 py-1 rounded-lg bg-brand-gold text-black border border-brand-gold text-[11px] font-extrabold transition'
+                    : 'px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[11px] font-semibold text-white hover:border-brand-gold transition';
+            }});
+        }}
+
+        function toggleDualAudioOnly() {{ dualAudioOnly = !dualAudioOnly; syncToggleButtonsUI(); applyBrowseFilters(true); }}
+        function toggleNoCamOnly() {{ noCamOnly = !noCamOnly; syncToggleButtonsUI(); applyBrowseFilters(true); }}
+        function toggleDataSaverMode() {{
+            dataSaverMode = !dataSaverMode;
+            localStorage.setItem('cinevibe_data_saver', dataSaverMode ? '1' : '0');
+            syncToggleButtonsUI();
+            showToast(dataSaverMode ? 'Data Saver ON: Defaulting to 360p/480p' : 'Data Saver OFF: Defaulting to Highest HD/4K');
+        }}
+        function toggleFamilySafe() {{
+            familySafeMode = !familySafeMode;
+            localStorage.setItem('cinevibe_family_safe', familySafeMode ? '1' : '0');
+            syncToggleButtonsUI();
+            renderSections();
+            if (hasAnyFilterActive()) applyBrowseFilters(false);
+            showToast(familySafeMode ? 'Family Safe Filter ON' : 'Family Safe Filter OFF');
+        }}
+
+        function setFacetFilter(key, val) {{
+            facetFilters[key] = val || '';
+            const curQ = (document.getElementById('searchInput')?.value || '').trim();
+            if (curQ) handleSearch(curQ);
+            else if (hasAnyFilterActive()) applyBrowseFilters(true);
+            else closeSearchResults();
+        }}
+
+        function setAlphaFilter(ch) {{
+            facetFilters.alpha = ch;
+            renderAzIndexBar();
+            if (hasAnyFilterActive()) applyBrowseFilters(true);
+            else closeSearchResults();
+        }}
+
+        function setSortOrder(val) {{
+            sortOrder = val || 'default';
+            const sel = document.getElementById('sortOrderSelect');
+            if (sel) sel.value = sortOrder;
+            const curQ = (document.getElementById('searchInput')?.value || '').trim();
+            if (curQ) handleSearch(curQ);
+            else if (hasAnyFilterActive()) applyBrowseFilters(false);
+        }}
+
+        function resetAllFilters() {{
+            activeCategory = '';
+            activeQuality = '';
+            selectedYear = null;
+            selectedMonth = null;
+            dualAudioOnly = false;
+            noCamOnly = false;
+            sortOrder = 'default';
+            facetFilters = {{ lang: '', genre: '', ott: '', format: '', size: '', alpha: '' }};
+            ['filterLangSelect', 'filterGenreSelect', 'filterOttSelect', 'filterFormatSelect', 'filterSizeSelect'].forEach(id => {{
+                const el = document.getElementById(id); if (el) el.value = '';
+            }});
+            const sortEl = document.getElementById('sortOrderSelect'); if (sortEl) sortEl.value = 'default';
+            syncToggleButtonsUI();
+            syncQualityPillsUI('');
+            syncCategoryNavUI('');
+            updateCalendarPillsUI();
+            renderAzIndexBar();
+            closeSearchResults();
+            showToast('All filters reset');
+        }}
+
+        function hasAnyFilterActive() {{
+            return Boolean(activeCategory || activeQuality || selectedYear !== null || selectedMonth !== null || dualAudioOnly || noCamOnly || sortOrder !== 'default' || Object.values(facetFilters).some(Boolean));
+        }}
+
+        function updateCalendarPillsUI() {{
+            document.querySelectorAll('.year-pill').forEach(btn => {{
+                btn.className = 'px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white font-semibold shrink-0 year-pill';
+            }});
+            const activeYearBtn = selectedYear ? document.getElementById(`yearPill${{selectedYear}}`) : document.getElementById('yearPillAll');
+            if (activeYearBtn) activeYearBtn.className = 'px-2.5 py-1 rounded-lg bg-brand-gold text-black font-bold shrink-0 year-pill';
+
+            document.querySelectorAll('.month-pill').forEach(btn => {{
+                btn.className = 'px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 text-white shrink-0 month-pill';
+            }});
+            const activeMonthBtn = selectedMonth ? document.getElementById(`moPill${{selectedMonth}}`) : document.getElementById('moPillAll');
+            if (activeMonthBtn) activeMonthBtn.className = 'px-2 py-0.5 rounded bg-brand-gold text-black font-bold shrink-0 month-pill';
         }}
 
         function filterByYear(year) {{
             selectedYear = year;
-            // update pills
-            document.querySelectorAll('.year-pill').forEach(btn => {{
-                btn.className = 'px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white font-semibold shrink-0 year-pill';
-            }});
-            const activeBtn = year ? document.getElementById(`yearPill${{year}}`) : document.getElementById('yearPillAll');
-            if (activeBtn) activeBtn.className = 'px-2.5 py-1 rounded-lg bg-brand-gold text-black font-bold shrink-0 year-pill';
-            applyCombinedFilters();
+            updateCalendarPillsUI();
+            if (hasAnyFilterActive()) applyBrowseFilters(true);
+            else closeSearchResults();
         }}
 
         function filterByMonth(month) {{
             selectedMonth = month;
-            // update pills
-            document.querySelectorAll('.month-pill').forEach(btn => {{
-                btn.className = 'px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 text-white shrink-0 month-pill';
-            }});
-            const activeBtn = month ? document.getElementById(`moPill${{month}}`) : document.getElementById('moPillAll');
-            if (activeBtn) activeBtn.className = 'px-2 py-0.5 rounded bg-brand-gold text-black font-bold shrink-0 month-pill';
-            applyCombinedFilters();
+            updateCalendarPillsUI();
+            if (hasAnyFilterActive()) applyBrowseFilters(true);
+            else closeSearchResults();
         }}
 
         function resetCalendarFilter() {{
             selectedYear = null;
             selectedMonth = null;
-            filterByYear(null);
-            filterByMonth(null);
-            closeSearchResults();
+            updateCalendarPillsUI();
+            if (hasAnyFilterActive()) applyBrowseFilters(true);
+            else closeSearchResults();
         }}
 
-        function applyCombinedFilters() {{
-            let list = MOVIES_CATALOG;
-            if (selectedYear) {{
-                list = list.filter(m => m.year === selectedYear);
-            }}
-            if (selectedMonth) {{
-                list = list.filter(m => m.release_month === selectedMonth);
-            }}
+        function matchesCategory(m, cat) {{
+            if (!cat || cat === 'all_catalog') return true;
+            const c = m.category || m.cat || '';
+            const isSer = Boolean(m.tv || m.seasons || m.type === 'series' || m.type === 'kdrama' || m.type === 'anime' || c === 'series' || c === 'kdrama' || c === 'anime');
+            if (cat === 'latest') return Number(m.year) >= 2024;
+            if (cat === '4k') return (m.quality || '').toUpperCase().includes('4K') || (Array.isArray(m.resolutions) && m.resolutions.includes('4K')) || (Array.isArray(m.qs) && m.qs.includes('4K'));
+            if (cat === 'movies') return !isSer;
+            if (cat === 'series') return c === 'series';
+            if (cat === 'anime') return c === 'anime';
+            if (cat === 'kdrama') return c === 'kdrama';
+            if (cat === 'bollywood' || cat === 'hollywood' || cat === 'south') return c === cat && !isSer;
+            return c === cat;
+        }}
 
-            const title = `Releases: ${{selectedYear || 'All Years'}} ${{selectedMonth ? '- Month ' + selectedMonth : ''}} (${{list.length}} titles)`;
-            displayCustomGrid(list, title);
+        function matchesQuality(m, q) {{
+            if (!q) return true;
+            const qLow = q.toLowerCase();
+            if (Array.isArray(m.resolutions) && m.resolutions.some(r => r.toLowerCase() === qLow)) return true;
+            if (Array.isArray(m.qs) && m.qs.some(r => r.toLowerCase() === qLow)) return true;
+            return (m.quality || '').toLowerCase().includes(qLow);
+        }}
+
+        function matchesAllFacets(m) {{
+            if (familySafeMode && isAdultRisk(m)) return false;
+            if (selectedYear !== null && Number(m.year) !== Number(selectedYear)) return false;
+            if (selectedMonth !== null && Number(m.release_month) !== Number(selectedMonth)) return false;
+            const hay = getSearchHaystack(m);
+            if (dualAudioOnly && !/(dual|multi|hindi)/.test(hay)) return false;
+            if (noCamOnly && /\\b(predvd|hdtc|camrip|hdts|cam)\\b/i.test(hay)) return false;
+            if (facetFilters.lang && !hay.includes(facetFilters.lang)) return false;
+            if (facetFilters.genre && !hay.includes(facetFilters.genre)) return false;
+            if (facetFilters.ott) {{
+                const ottMap = {{ nf: /\\b(nf|netflix)\\b/, amzn: /\\b(amzn|amazon|prime)\\b/, dsnp: /\\b(dsnp|hotstar|disney)\\b/, zee5: /\\bzee5\\b/, sonyliv: /\\bsonyliv\\b/, jiocinema: /\\bjiocinema\\b/, cr: /\\b(cr|crunchyroll)\\b/, atvp: /\\b(atvp|apple)\\b/ }};
+                const pat = ottMap[facetFilters.ott];
+                if (pat && !pat.test(hay)) return false;
+            }}
+            if (facetFilters.format && !hay.includes(facetFilters.format)) return false;
+            if (facetFilters.size) {{
+                const mb = parseSizeMb(m);
+                if (facetFilters.size === 'lt400' && mb >= 400) return false;
+                if (facetFilters.size === 'lt800' && mb >= 800) return false;
+                if (facetFilters.size === 'lt1500' && mb >= 1500) return false;
+                if (facetFilters.size === '1500-4000' && (mb < 1500 || mb > 4000)) return false;
+                if (facetFilters.size === 'gt4000' && mb < 4000) return false;
+            }}
+            if (facetFilters.alpha) {{
+                const t = String(m.title || '').trim().toUpperCase();
+                if (facetFilters.alpha === '#') {{
+                    if (/^[A-Z]/.test(t)) return false;
+                }} else if (!t.startsWith(facetFilters.alpha)) {{
+                    return false;
+                }}
+            }}
+            return true;
+        }}
+
+        function sortMovieList(list) {{
+            if (sortOrder === 'default') return list;
+            const copy = [...list];
+            if (sortOrder === 'year_desc') copy.sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0));
+            else if (sortOrder === 'year_asc') copy.sort((a, b) => (Number(a.year) || 9999) - (Number(b.year) || 9999));
+            else if (sortOrder === 'rating_desc') copy.sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
+            else if (sortOrder === 'size_asc') copy.sort((a, b) => parseSizeMb(a) - parseSizeMb(b));
+            else if (sortOrder === 'size_desc') copy.sort((a, b) => parseSizeMb(b) - parseSizeMb(a));
+            else if (sortOrder === 'az') copy.sort((a, b) => String(a.title || '').localeCompare(String(b.title || '')));
+            else if (sortOrder === 'za') copy.sort((a, b) => String(b.title || '').localeCompare(String(a.title || '')));
+            return copy;
+        }}
+
+        function syncCategoryNavUI(cat) {{
+            const navCat = cat === 'latest' ? '' : (cat === 'all_catalog' ? 'movies' : cat);
+            document.querySelectorAll('.nav-link').forEach(btn => {{
+                if (btn.dataset.cat === navCat) btn.classList.add('text-brand-gold', 'active-nav');
+                else btn.classList.remove('text-brand-gold', 'active-nav');
+            }});
+            document.querySelectorAll('.pill-btn').forEach(btn => {{
+                const isMatch = btn.dataset.cat === cat || (!cat && btn.dataset.cat === '');
+                btn.className = isMatch
+                    ? 'pill-btn px-3 py-1.5 rounded-full bg-brand-gold text-brand-black font-bold shrink-0 transition'
+                    : 'pill-btn px-3 py-1.5 rounded-full bg-brand-card hover:bg-white/10 text-white shrink-0 transition';
+            }});
+        }}
+
+        function syncQualityPillsUI(q) {{
+            document.querySelectorAll('.qual-pill').forEach(btn => {{
+                const isMatch = btn.dataset.q === q;
+                btn.className = isMatch
+                    ? 'qual-pill px-2.5 py-1 rounded-lg bg-brand-gold text-black font-bold shrink-0 transition'
+                    : 'qual-pill px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white font-semibold shrink-0 transition';
+            }});
+        }}
+
+        function filterByQuality(q) {{
+            activeQuality = q;
+            syncQualityPillsUI(q);
+            const curSearch = (document.getElementById('searchInput')?.value || '').trim();
+            if (curSearch) {{ handleSearch(curSearch); return; }}
+            if (!hasAnyFilterActive()) {{ closeSearchResults(); return; }}
+            applyBrowseFilters(true);
         }}
 
         function setCategory(cat) {{
+            if (cat === 'kdramas') cat = 'kdrama';
+            if (cat === 'latest_releases') cat = 'latest';
+            if (cat === 'popular_movies') cat = '4k';
+            if (cat === 'turbo') cat = 'all_catalog';
+
             activeCategory = cat;
-            document.querySelectorAll('.nav-link').forEach(btn => {{
-                if (btn.dataset.cat === cat) {{
-                    btn.classList.add('text-brand-gold', 'active-nav');
-                }} else {{
-                    btn.classList.remove('text-brand-gold', 'active-nav');
-                }}
-            }});
-
-            if (!cat) {{
-                closeSearchResults();
-                return;
-            }}
-
-            let list = [];
-            let title = '';
-            if (cat === 'movies') {{
-                list = MOVIES_CATALOG.filter(m => m.type === 'movie');
-                title = 'All Verified Movies';
-            }} else if (cat === '4k') {{
-                list = MOVIES_CATALOG.filter(m => m.quality.includes('4K'));
-                title = '4K Ultra HD Cinema Collection';
-            }} else {{
-                list = MOVIES_CATALOG.filter(m => m.category === cat);
-                title = `${{cat.toUpperCase()}} Collection`;
-            }}
-
-            displayCustomGrid(list, title);
+            syncCategoryNavUI(cat);
+            if (!hasAnyFilterActive()) {{ closeSearchResults(); return; }}
+            applyBrowseFilters(true);
         }}
 
-        function displayCustomGrid(list, title) {{
+        function applyBrowseFilters(scrollToTop = true) {{
+            const cat = activeCategory;
+            const q = activeQuality;
+
+            let localMatched = MOVIES_CATALOG.filter(m => matchesCategory(m, cat) && matchesQuality(m, q) && matchesAllFacets(m));
+            let dbMatched = [];
+            if (FULL_DB_INDEX && FULL_DB_INDEX.length > 0) {{
+                const seenTitles = new Set(localMatched.map(m => (m.title || '').toLowerCase()));
+                for (let i = 0; i < FULL_DB_INDEX.length; i++) {{
+                    const item = FULL_DB_INDEX[i];
+                    if (!matchesCategory(item, cat) || !matchesQuality(item, q)) continue;
+                    const tLow = (item.t || '').toLowerCase();
+                    if (seenTitles.has(tLow)) continue;
+                    const built = buildIndexEntryMovie(item, i);
+                    if (!matchesAllFacets(built)) continue;
+                    seenTitles.add(tLow);
+                    dbMatched.push(built);
+                }}
+            }}
+
+            let combined = sortMovieList([...localMatched, ...dbMatched]);
+            let note = '';
+            if (combined.length === 0 && ['144p', '240p', '360p', '480p', '720p'].includes(q)) {{
+                combined = sortMovieList(MOVIES_CATALOG.filter(m => matchesCategory(m, cat) && matchesAllFacets(m)));
+                note = ' (Data Saver Adaptive Stream)';
+            }}
+
+            const catLabels = {{
+                '': 'All Titles', 'movies': 'All Movies', 'series': 'Web Series (Episode-Wise)',
+                'anime': 'Anime Collection', 'kdrama': 'K-Drama Collection', 'bollywood': 'Bollywood Movies',
+                'hollywood': 'Hollywood Movies', 'south': 'South Indian Movies', '4k': '4K Ultra HD',
+                'latest': 'Latest 2024–2026 Releases', 'all_catalog': 'Full CineVibe Library'
+            }};
+            const catLabel = catLabels[cat] || (cat ? cat.toUpperCase() : 'Filtered');
+            const qLabel = q ? ` • ${{q}}` : '';
+            displayCustomGrid(combined, `${{catLabel}}${{qLabel}}${{note}} (${{combined.length}} titles)`, scrollToTop);
+        }}
+
+        function setViewMode(mode) {{
+            viewMode = mode === 'list' ? 'list' : 'grid';
+            localStorage.setItem('cinevibe_view_mode', viewMode);
+            applyGridLayoutClasses();
+            if (currentGridItems.length > 0 && !document.getElementById('catalogSection').classList.contains('hidden')) {{
+                displayCustomGrid(currentGridItems, document.getElementById('catalogTitle').innerText, false);
+            }}
+        }}
+
+        function cycleGridDensity() {{
+            const choices = [4, 5, 6];
+            gridDensity = choices[(choices.indexOf(gridDensity) + 1) % choices.length];
+            localStorage.setItem('cinevibe_grid_density', String(gridDensity));
+            applyGridLayoutClasses();
+            showToast(`Grid density: ${{gridDensity}} columns`);
+        }}
+
+        function applyGridLayoutClasses() {{
+            const grid = document.getElementById('catalogGrid');
+            const gBtn = document.getElementById('viewGridBtn');
+            const lBtn = document.getElementById('viewListBtn');
+            const dBtn = document.getElementById('densityBtn');
+            if (dBtn) dBtn.innerText = `Density: ${{gridDensity}}`;
+            if (gBtn) gBtn.className = viewMode === 'grid' ? 'px-2.5 py-1 rounded-lg bg-brand-gold text-black text-xs font-bold' : 'px-2.5 py-1 rounded-lg bg-white/5 text-white text-xs font-bold';
+            if (lBtn) lBtn.className = viewMode === 'list' ? 'px-2.5 py-1 rounded-lg bg-brand-gold text-black text-xs font-bold' : 'px-2.5 py-1 rounded-lg bg-white/5 text-white text-xs font-bold';
+            if (!grid) return;
+            if (viewMode === 'list') {{
+                grid.className = 'grid grid-cols-1 gap-3';
+            }} else {{
+                const lgCols = gridDensity === 4 ? 'lg:grid-cols-4' : gridDensity === 6 ? 'lg:grid-cols-6' : 'lg:grid-cols-5';
+                grid.className = `grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 ${{lgCols}} gap-4`;
+            }}
+        }}
+
+        function displayCustomGrid(list, title, scrollToTop = true) {{
             document.getElementById('heroSliderSection').classList.add('hidden');
             document.getElementById('sectionsContainer').classList.add('hidden');
             const catSec = document.getElementById('catalogSection');
             catSec.classList.remove('hidden');
 
             document.getElementById('catalogTitle').innerText = title;
+            applyGridLayoutClasses();
             const grid = document.getElementById('catalogGrid');
+            const loadMoreWrap = document.getElementById('catalogLoadMoreWrap');
+
+            currentGridItems = list;
+            currentGridRendered = 0;
+
             if (list.length === 0) {{
-                grid.innerHTML = `<div class="col-span-full py-16 text-center text-brand-muted text-sm">No titles found for this filter. Try asking CineVibe AI!</div>`;
+                grid.innerHTML = `
+                    <div class="col-span-full py-16 text-center space-y-3">
+                        <p class="text-brand-muted text-sm">No titles found for this filter/search.</p>
+                        <div class="flex justify-center gap-2">
+                            <button onclick="openModal('aiModal')" class="px-4 py-2 rounded-full bg-brand-gold text-black font-bold text-xs">Ask CineVibe AI</button>
+                            <button onclick="openModal('requestModal')" class="px-4 py-2 rounded-full bg-white/10 text-white font-bold text-xs">Request This Title</button>
+                        </div>
+                    </div>`;
+                loadMoreWrap.classList.add('hidden');
                 return;
             }}
-            grid.innerHTML = list.map(m => createMovieCard(m)).join('');
-            window.scrollTo({{ top: 0, behavior: 'smooth' }});
+
+            grid.innerHTML = '';
+            loadMoreCatalog();
+            if (scrollToTop) window.scrollTo({{ top: 0, behavior: 'smooth' }});
+        }}
+
+        function loadMoreCatalog() {{
+            const grid = document.getElementById('catalogGrid');
+            const loadMoreWrap = document.getElementById('catalogLoadMoreWrap');
+            const loadMoreBtn = document.getElementById('catalogLoadMoreBtn');
+            const slice = currentGridItems.slice(currentGridRendered, currentGridRendered + GRID_PAGE_SIZE);
+            grid.insertAdjacentHTML('beforeend', slice.map(m => createMovieCard(m, true)).join(''));
+            currentGridRendered += slice.length;
+
+            const remaining = currentGridItems.length - currentGridRendered;
+            if (remaining > 0) {{
+                loadMoreWrap.classList.remove('hidden');
+                loadMoreBtn.innerText = `Load More Titles (${{remaining}} remaining)`;
+            }} else {{
+                loadMoreWrap.classList.add('hidden');
+            }}
         }}
 
         function closeSearchResults() {{
+            activeCategory = '';
+            syncCategoryNavUI('');
             document.getElementById('heroSliderSection').classList.remove('hidden');
             document.getElementById('sectionsContainer').classList.remove('hidden');
             document.getElementById('catalogSection').classList.add('hidden');
+            document.getElementById('catalogLoadMoreWrap').classList.add('hidden');
             document.getElementById('searchInput').value = '';
             document.getElementById('clearSearchBtn').classList.add('hidden');
         }}
 
-        // Instant Search with Live 10,000+ Telegram Database Support
-        function handleSearch(q) {{
+        // Instant Search with Autocomplete, Recent History, Voice & 86K+ Live Support
+        function debouncedSearch(q) {{
             const clearBtn = document.getElementById('clearSearchBtn');
+            showSearchAutocomplete(q);
             if (!q.trim()) {{
                 clearBtn.classList.add('hidden');
-                closeSearchResults();
+                if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+                if (hasAnyFilterActive()) applyBrowseFilters(false);
+                else closeSearchResults();
                 return;
             }}
             clearBtn.classList.remove('hidden');
+            if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(() => handleSearch(q), 120);
+        }}
 
-            const query = q.toLowerCase().trim();
-            const localResults = MOVIES_CATALOG.filter(m => 
-                m.title.toLowerCase().includes(query) ||
-                m.file_name.toLowerCase().includes(query) ||
-                m.genres.some(g => g.toLowerCase().includes(query)) ||
-                m.director.toLowerCase().includes(query) ||
-                m.cast.some(c => c.toLowerCase().includes(query)) ||
-                m.year.toString().includes(query)
-            );
+        function quickSearch(q) {{
+            const inp = document.getElementById('searchInput');
+            if (inp) inp.value = q;
+            hideSearchAutocomplete();
+            handleSearch(q);
+        }}
 
-            // Search full 10,000+ MongoDB library index (Pushpa, etc.)
-            let indexResults = [];
-            if (FULL_DB_INDEX && FULL_DB_INDEX.length > 0) {{
-                const matchedEntries = FULL_DB_INDEX.filter(item => 
-                    item.t.toLowerCase().includes(query) ||
-                    (item.fn && item.fn.toLowerCase().includes(query))
-                ).slice(0, 50);
+        function saveRecentSearch(q) {{
+            const clean = String(q || '').trim();
+            if (clean.length < 2) return;
+            recentSearches = [clean, ...recentSearches.filter(x => x.toLowerCase() !== clean.toLowerCase())].slice(0, 8);
+            saveStore('cinevibe_recent_searches', recentSearches);
+            renderRecentSearches();
+        }}
 
-                indexResults = matchedEntries.map((item, idx) => {{
-                    const catalogMatch = MOVIES_CATALOG.find(m => m.title.toLowerCase() === item.t.toLowerCase());
-                    let pUrl = "";
-                    if (item.p) {{
-                        pUrl = `https://images.weserv.nl/?url=image.tmdb.org/t/p/w500${{item.p}}`;
-                    }} else if (catalogMatch && catalogMatch.poster_url) {{
-                        pUrl = catalogMatch.poster_url;
-                    }} else {{
-                        const cleanT = encodeURIComponent(item.t.length > 22 ? item.t.substring(0, 20) + '...' : item.t);
-                        pUrl = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450"><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="%231a1a1a"/><stop offset="100%" stop-color="%230c0c0c"/></linearGradient></defs><rect width="300" height="450" fill="url(%23g)"/><rect x="12" y="12" width="276" height="426" fill="none" stroke="%23FFC928" stroke-width="1.5" opacity="0.3" rx="12"/><circle cx="150" cy="160" r="40" fill="%23FFC928" opacity="0.15"/><path d="M142 145 L164 160 L142 175 Z" fill="%23FFC928"/><text x="150" y="240" font-family="sans-serif" font-weight="800" font-size="18" fill="%23FFFFFF" text-anchor="middle">${{cleanT}}</text><text x="150" y="270" font-family="sans-serif" font-weight="600" font-size="13" fill="%23FFC928" text-anchor="middle">${{item.y || '2024'}} • ${{item.q || '1080p'}}</text><text x="150" y="380" font-family="sans-serif" font-weight="500" font-size="11" fill="%23888888" text-anchor="middle">CINEVIBE CINEMA</text></svg>`;
-                    }}
-                    return {{
-                        id: `tg-${{item.id || idx}}`,
-                        title: item.t,
-                        year: item.y,
-                        rating: catalogMatch ? catalogMatch.rating : 8.2,
-                        runtime: item.s,
-                        quality: item.q || "1080p FHD",
-                        category: item.tv ? "series" : "telegram",
-                        type: item.tv ? "series" : "movie",
-                        languages: catalogMatch ? catalogMatch.languages : ["Multi-Audio"],
-                        genres: catalogMatch ? catalogMatch.genres : ["Telegram Bot Library"],
-                        director: catalogMatch ? catalogMatch.director : "Verified Community Upload",
-                        cast: catalogMatch ? catalogMatch.cast : ["Telegram DB Archive"],
-                        overview: catalogMatch ? catalogMatch.overview : `Available file in Telegram Bot: ${{item.fn}} (${{item.s}})`,
-                        poster_url: pUrl,
-                        backdrop_url: pUrl,
-                        file_name: item.fn,
-                        file_size: 0,
-                        file_size_human: item.s,
-                        file_id: item.id,
-                        stream_msg_id: 116,
-                        stream_hash: "AgADwB",
-                        featured: false
-                    }};
-                }});
+        function renderRecentSearches() {{
+            const el = document.getElementById('recentSearchesInline');
+            if (!el) return;
+            if (!recentSearches.length) {{ el.innerHTML = ''; return; }}
+            el.innerHTML = `<span class="text-brand-muted ml-2 shrink-0">Recent:</span>` +
+                recentSearches.slice(0, 4).map(q => `<button onclick="quickSearch('${{escapeAttr(q)}}')" class="px-2 py-0.5 rounded-full bg-white/10 hover:bg-brand-gold hover:text-black text-white shrink-0 transition">${{escapeHtml(q)}}</button>`).join('');
+        }}
+
+        function showSearchAutocomplete(q) {{
+            const box = document.getElementById('searchAutocomplete');
+            if (!box) return;
+            const trimmed = String(q || '').trim().toLowerCase();
+            if (!trimmed) {{
+                if (!recentSearches.length) {{ box.classList.add('hidden'); return; }}
+                box.innerHTML = `
+                    <div class="flex items-center justify-between text-[11px] text-brand-muted px-1">
+                        <span>Recent Searches</span>
+                        <button onclick="recentSearches=[];saveStore('cinevibe_recent_searches',[]);renderRecentSearches();hideSearchAutocomplete();" class="text-rose-400 hover:underline">Clear</button>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">${{recentSearches.map(r => `<button onclick="quickSearch('${{escapeAttr(r)}}')" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-brand-gold hover:text-black text-xs text-white transition">${{escapeHtml(r)}}</button>`).join('')}}</div>
+                `;
+                box.classList.remove('hidden');
+                return;
             }}
 
-            const combined = [...localResults, ...indexResults.filter(ir => !localResults.some(lr => lr.title.toLowerCase() === ir.title.toLowerCase()))];
-            displayCustomGrid(combined, `Search Results for "${{q}}" (${{combined.length}} found in Catalog & 10K+ Library)`);
+            const tokens = trimmed.split(/\\s+/).filter(Boolean);
+            const hits = [];
+            const seen = new Set();
+            for (const m of MOVIES_CATALOG) {{
+                const hay = getSearchHaystack(m);
+                if (tokens.every(t => hay.includes(t))) {{
+                    hits.push(m);
+                    seen.add((m.title || '').toLowerCase());
+                    if (hits.length >= 6) break;
+                }}
+            }}
+            if (hits.length < 8 && FULL_DB_INDEX.length > 0) {{
+                for (let i = 0; i < FULL_DB_INDEX.length && hits.length < 8; i++) {{
+                    const item = FULL_DB_INDEX[i];
+                    const tLow = (item.t || '').toLowerCase();
+                    if (seen.has(tLow)) continue;
+                    const hay = `${{tLow}} ${{(item.fn || '').toLowerCase()}} ${{item.y || ''}}`;
+                    if (tokens.every(t => hay.includes(t))) {{
+                        seen.add(tLow);
+                        hits.push(buildIndexEntryMovie(item, i));
+                    }}
+                }}
+            }}
+
+            if (!hits.length) {{ box.classList.add('hidden'); return; }}
+            box.innerHTML = hits.map(m => `
+                <div onclick="hideSearchAutocomplete();openMovieDetails('${{escapeAttr(m.id)}}')" class="flex items-center gap-3 p-2 rounded-xl hover:bg-white/10 cursor-pointer transition">
+                    <img src="${{escapeAttr(m.poster_url)}}" referrerpolicy="no-referrer" data-title="${{escapeAttr(m.title)}}" data-year="${{escapeAttr(m.year)}}" onerror="handleImageError(this)" class="w-9 h-12 object-cover rounded-lg bg-brand-dark shrink-0">
+                    <div class="flex-1 min-w-0">
+                        <div class="text-xs font-bold text-white truncate">${{escapeHtml(m.title)}}</div>
+                        <div class="text-[10px] text-brand-muted">${{escapeHtml(m.year || '')}} • ${{escapeHtml((m.category || 'cinema').toUpperCase())}} • ${{escapeHtml(m.quality || 'HD')}}</div>
+                    </div>
+                    <span class="text-[10px] text-brand-gold font-bold shrink-0">Open →</span>
+                </div>
+            `).join('');
+            box.classList.remove('hidden');
+        }}
+
+        function hideSearchAutocomplete() {{
+            document.getElementById('searchAutocomplete')?.classList.add('hidden');
+        }}
+
+        function startVoiceSearch() {{
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) {{
+                showToast('Voice search is not supported in this browser.', true);
+                return;
+            }}
+            const rec = new SR();
+            rec.lang = 'en-IN';
+            rec.interimResults = false;
+            const btn = document.getElementById('voiceSearchBtn');
+            if (btn) btn.classList.add('animate-pulse', 'bg-rose-500', 'text-white');
+            showToast('Listening... speak movie or series name');
+            rec.onresult = (ev) => {{
+                const text = ev.results?.[0]?.[0]?.transcript || '';
+                if (text) {{
+                    quickSearch(text);
+                    showToast(`Voice search: "${{text}}"`);
+                }}
+            }};
+            rec.onerror = () => showToast('Could not hear voice clearly.', true);
+            rec.onend = () => {{ if (btn) btn.classList.remove('animate-pulse', 'bg-rose-500', 'text-white'); }};
+            rec.start();
+        }}
+
+        function buildIndexEntryMovie(item, idx) {{
+            const title = item.t || 'Untitled';
+            const year = item.y || '';
+            const quality = item.q || '1080p';
+            const cat = item.cat || (item.tv ? 'series' : 'hollywood');
+            const isSeries = Boolean(item.tv || cat === 'series' || cat === 'kdrama' || cat === 'anime');
+            const catalogMatch = MOVIES_CATALOG.find(m => (m.title || '').toLowerCase() === title.toLowerCase());
+            let pUrl = '';
+            if (item.p) pUrl = `https://images.weserv.nl/?url=image.tmdb.org/t/p/w500${{item.p}}`;
+            else if (catalogMatch && catalogMatch.poster_url) pUrl = catalogMatch.poster_url;
+            else pUrl = svgPosterUrl(title, year, quality);
+            const bUrl = (catalogMatch && catalogMatch.backdrop_url) ? catalogMatch.backdrop_url : pUrl;
+            const entryId = `tg-${{item.id || idx}}`;
+            return {{
+                id: entryId,
+                title: title,
+                year: year,
+                rating: catalogMatch ? catalogMatch.rating : 8.2,
+                runtime: item.s || 'HD',
+                quality: quality,
+                resolutions: Array.isArray(item.qs) ? item.qs : [quality],
+                category: cat,
+                type: isSeries ? cat : 'movie',
+                tv: isSeries,
+                ep_count: item.ep || 1,
+                seasons: catalogMatch ? catalogMatch.seasons : null,
+                variants: catalogMatch ? catalogMatch.variants : null,
+                languages: catalogMatch ? catalogMatch.languages : ['Multi-Audio'],
+                genres: catalogMatch ? catalogMatch.genres : [isSeries ? 'Web Series' : 'Cinema'],
+                director: catalogMatch ? catalogMatch.director : 'Verified Archive',
+                cast: catalogMatch ? catalogMatch.cast : ['CineVibe Library'],
+                overview: catalogMatch ? catalogMatch.overview : `Available in CineVibe Library: ${{item.fn || title}} (${{item.s || 'HD'}})`,
+                poster_url: pUrl,
+                backdrop_url: bUrl,
+                file_name: item.fn || title,
+                file_size: 0,
+                file_size_human: item.s || 'HD',
+                file_id: item.id || '',
+                stream_msg_id: 116,
+                stream_hash: 'AgADwB',
+                featured: false
+            }};
+        }}
+
+        function handleSearch(q) {{
+            const clearBtn = document.getElementById('clearSearchBtn');
+            const trimmed = (q || '').trim();
+            if (!trimmed) {{
+                clearBtn.classList.add('hidden');
+                if (hasAnyFilterActive()) applyBrowseFilters(false);
+                else closeSearchResults();
+                return;
+            }}
+            clearBtn.classList.remove('hidden');
+            saveRecentSearch(trimmed);
+
+            const t0 = performance.now();
+            const tokens = trimmed.toLowerCase().split(/\\s+/).filter(Boolean);
+            const localResults = MOVIES_CATALOG.filter(m => {{
+                if (!matchesCategory(m, activeCategory) || !matchesQuality(m, activeQuality) || !matchesAllFacets(m)) return false;
+                const hay = getSearchHaystack(m) + ' ' + String(m.year || '');
+                return tokens.every(tk => hay.includes(tk));
+            }});
+
+            let indexResults = [];
+            if (FULL_DB_INDEX && FULL_DB_INDEX.length > 0) {{
+                const matchedEntries = [];
+                for (let i = 0; i < FULL_DB_INDEX.length; i++) {{
+                    const item = FULL_DB_INDEX[i];
+                    if (!matchesCategory(item, activeCategory) || !matchesQuality(item, activeQuality)) continue;
+                    const hay = `${{(item.t || '').toLowerCase()}} ${{(item.fn || '').toLowerCase()}} ${{item.y || ''}}`;
+                    if (tokens.every(tk => hay.includes(tk))) {{
+                        matchedEntries.push({{ item, idx: i }});
+                        if (matchedEntries.length >= 60) break;
+                    }}
+                }}
+                indexResults = matchedEntries.map(({{ item, idx }}) => buildIndexEntryMovie(item, idx)).filter(matchesAllFacets);
+            }}
+
+            const seenFileIds = new Set(localResults.map(r => r.file_id).filter(Boolean));
+            const seenTitles = new Set(localResults.map(r => (r.title || '').toLowerCase()));
+            const filteredIndex = indexResults.filter(ir => {{
+                if (ir.file_id && seenFileIds.has(ir.file_id)) return false;
+                if (seenTitles.has((ir.title || '').toLowerCase())) return false;
+                return true;
+            }});
+
+            const combined = sortMovieList([...localResults, ...filteredIndex]);
+            const ms = Math.max(1, Math.round(performance.now() - t0));
+            const indexLabel = isDbIndexLoaded ? `Catalog & 10K+ Library (${{ms}}ms)` : 'Catalog';
+            displayCustomGrid(combined, `Results for "${{trimmed}}" (${{combined.length}} found • ${{indexLabel}})`, false);
+
+            if (trimmed.length >= 3) {{
+                triggerLiveRemoteSearch(trimmed, combined);
+            }}
+        }}
+
+        async function triggerLiveRemoteSearch(trimmed, baseCombined) {{
+            if (remoteSearchAbort) remoteSearchAbort.abort();
+            remoteSearchAbort = new AbortController();
+            try {{
+                const res = await fetch(`${{botBaseUrl}}/api/search?q=${{encodeURIComponent(trimmed)}}`, {{
+                    signal: remoteSearchAbort.signal
+                }});
+                if (!res || !res.ok) return;
+                const data = await res.json();
+                const currentVal = (document.getElementById('searchInput')?.value || '').trim();
+                if (currentVal !== trimmed) return;
+                if (!data || !Array.isArray(data.results) || data.results.length === 0) return;
+
+                const existingFileIds = new Set(baseCombined.map(m => m.file_id).filter(Boolean));
+                const existingTitles = new Set(baseCombined.map(m => (m.title || '').toLowerCase()));
+                const extraMovies = [];
+                data.results.forEach((r) => {{
+                    if (!r.file_id || existingFileIds.has(r.file_id)) return;
+                    const cleanTitle = (r.title || r.file_name || 'Movie').replace(/[._]+/g, ' ').trim();
+                    if (existingTitles.has(cleanTitle.toLowerCase())) return;
+                    const cat = r.cat || (r.tv ? 'series' : 'hollywood');
+                    const quality = r.quality || '1080p';
+                    const movieObj = {{
+                        id: `live-${{r.file_id}}`,
+                        title: cleanTitle,
+                        year: r.year || 'Archive',
+                        rating: 8.0,
+                        runtime: r.file_size_human || 'HD',
+                        quality: quality,
+                        resolutions: [quality],
+                        category: cat,
+                        type: r.tv ? cat : 'movie',
+                        tv: Boolean(r.tv),
+                        languages: ['Multi-Audio'],
+                        genres: [r.tv ? 'Web Series' : 'Live 86K+ Archive'],
+                        director: 'Telegram Cloud Archive',
+                        cast: ['Live MongoDB Match'],
+                        overview: `Direct file from 86,000+ MongoDB library: ${{r.file_name || cleanTitle}} (${{r.file_size_human || 'HD'}})`,
+                        poster_url: svgPosterUrl(cleanTitle, r.year || 'Archive', quality),
+                        backdrop_url: svgPosterUrl(cleanTitle, r.year || 'Archive', quality),
+                        file_name: r.file_name || cleanTitle,
+                        file_size: r.file_size || 0,
+                        file_size_human: r.file_size_human || 'HD',
+                        file_id: r.file_id,
+                        stream_msg_id: 116,
+                        stream_hash: 'AgADwB',
+                        featured: false
+                    }};
+                    if (!matchesCategory(movieObj, activeCategory) || !matchesQuality(movieObj, activeQuality) || !matchesAllFacets(movieObj)) return;
+                    existingFileIds.add(r.file_id);
+                    existingTitles.add(cleanTitle.toLowerCase());
+                    LIVE_SEARCH_CACHE.set(movieObj.id, movieObj);
+                    extraMovies.push(movieObj);
+                }});
+
+                if (extraMovies.length > 0) {{
+                    const merged = sortMovieList([...baseCombined, ...extraMovies]);
+                    displayCustomGrid(merged, `Results for "${{trimmed}}" (${{merged.length}} shown • ${{data.total}} in Live 86K+ DB)`, false);
+                }}
+            }} catch (e) {{}}
         }}
 
         function clearSearch() {{
+            if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+            if (remoteSearchAbort) remoteSearchAbort.abort();
             document.getElementById('searchInput').value = '';
             document.getElementById('clearSearchBtn').classList.add('hidden');
-            closeSearchResults();
+            hideSearchAutocomplete();
+            if (hasAnyFilterActive()) applyBrowseFilters(true);
+            else closeSearchResults();
         }}
 
         function openTelegramBot() {{
             if (!selectedMovie) return;
-            const fileId = selectedMovie.file_id || '';
+            const fileId = (selectedVariantObj && selectedVariantObj.id) || selectedMovie.file_id || '';
             const tgUrl = fileId 
                 ? `https://t.me/movieDRV2bot?start=file_${{fileId}}` 
                 : `https://t.me/movieDRV2bot?start=${{encodeURIComponent(selectedMovie.title)}}`;
             showToast(`Opening ${{selectedMovie.title}} in Telegram Bot...`);
-            window.open(tgUrl, '_blank');
+            window.open(tgUrl, '_blank', 'noopener');
         }}
 
-        // Movie Details Modal
-        function openMovieDetails(id) {{
-            let m = MOVIES_CATALOG.find(x => x.id === id);
-            if (!m && FULL_DB_INDEX) {{
-                const item = FULL_DB_INDEX.find(x => `tg-${{x.id}}` === id);
-                if (item) {{
-                    const catalogMatch = MOVIES_CATALOG.find(x => x.title.toLowerCase() === item.t.toLowerCase());
-                    let pUrl = "";
-                    if (item.p) {{
-                        pUrl = `https://images.weserv.nl/?url=image.tmdb.org/t/p/w500${{item.p}}`;
-                    }} else if (catalogMatch && catalogMatch.poster_url) {{
-                        pUrl = catalogMatch.poster_url;
-                    }} else {{
-                        const cleanT = encodeURIComponent(item.t.length > 22 ? item.t.substring(0, 20) + '...' : item.t);
-                        pUrl = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450"><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="%231a1a1a"/><stop offset="100%" stop-color="%230c0c0c"/></linearGradient></defs><rect width="300" height="450" fill="url(%23g)"/><rect x="12" y="12" width="276" height="426" fill="none" stroke="%23FFC928" stroke-width="1.5" opacity="0.3" rx="12"/><circle cx="150" cy="160" r="40" fill="%23FFC928" opacity="0.15"/><path d="M142 145 L164 160 L142 175 Z" fill="%23FFC928"/><text x="150" y="240" font-family="sans-serif" font-weight="800" font-size="18" fill="%23FFFFFF" text-anchor="middle">${{cleanT}}</text><text x="150" y="270" font-family="sans-serif" font-weight="600" font-size="13" fill="%23FFC928" text-anchor="middle">${{item.y || '2024'}} • ${{item.q || '1080p'}}</text><text x="150" y="380" font-family="sans-serif" font-weight="500" font-size="11" fill="%23888888" text-anchor="middle">CINEVIBE CINEMA</text></svg>`;
-                    }}
-                    let bUrl = (catalogMatch && catalogMatch.backdrop_url) ? catalogMatch.backdrop_url : pUrl;
-                    m = {{
-                        id: `tg-${{item.id}}`,
-                        title: item.t,
-                        year: item.y,
-                        rating: catalogMatch ? catalogMatch.rating : 8.2,
-                        runtime: item.s,
-                        quality: item.q || "1080p FHD",
-                        category: item.tv ? "series" : "telegram",
-                        type: item.tv ? "series" : "movie",
-                        languages: catalogMatch ? catalogMatch.languages : ["Multi-Audio"],
-                        genres: catalogMatch ? catalogMatch.genres : ["Telegram Bot Library"],
-                        director: catalogMatch ? catalogMatch.director : "Verified Community Upload",
-                        cast: catalogMatch ? catalogMatch.cast : ["Telegram DB Archive"],
-                        overview: catalogMatch ? catalogMatch.overview : `Available file in Telegram Bot: ${{item.fn}} (${{item.s}})`,
-                        poster_url: pUrl,
-                        backdrop_url: bUrl,
-                        file_name: item.fn,
-                        file_size: 0,
-                        file_size_human: item.s,
-                        file_id: item.id,
-                        stream_msg_id: 116,
-                        stream_hash: "AgADwB",
-                        featured: false
-                    }};
-                }}
+        // Personal Hub: Watchlist, Watched, Continue Watching, Notes, Ratings, Downloads
+        function findMovieById(id) {{
+            let m = MOVIES_CATALOG.find(x => x.id === id) || LIVE_SEARCH_CACHE.get(id) || userWatchlist.find(x => x.id === id) || userContinue.find(x => x.id === id);
+            if (!m && FULL_DB_INDEX && FULL_DB_INDEX.length > 0) {{
+                let foundIdx = -1;
+                const item = FULL_DB_INDEX.find((x, idx) => {{
+                    if (`tg-${{x.id || idx}}` === id) {{ foundIdx = idx; return true; }}
+                    return false;
+                }});
+                if (item) m = buildIndexEntryMovie(item, foundIdx);
             }}
+            return m || null;
+        }}
+
+        function compactSnapshot(m) {{
+            return {{
+                id: m.id, title: m.title, year: m.year, rating: m.rating, runtime: m.runtime,
+                quality: m.quality, category: m.category, type: m.type, tv: m.tv,
+                poster_url: m.poster_url, backdrop_url: m.backdrop_url, file_name: m.file_name,
+                file_size_human: m.file_size_human, file_id: m.file_id, languages: m.languages,
+                genres: m.genres, overview: m.overview
+            }};
+        }}
+
+        function updateWatchlistBadge() {{
+            const b = document.getElementById('watchlistBadge');
+            if (b) b.innerText = String(userWatchlist.length);
+        }}
+
+        function toggleCardWatchlist(e, id) {{
+            if (e) e.stopPropagation();
+            const m = findMovieById(id);
+            if (!m) return;
+            toggleWatchlistObj(m);
+        }}
+
+        function toggleCurrentWatchlist() {{
+            if (!selectedMovie) return;
+            toggleWatchlistObj(selectedMovie);
+            syncModalToolbarUI();
+        }}
+
+        function toggleWatchlistObj(m) {{
+            const existsIdx = userWatchlist.findIndex(x => x.id === m.id);
+            if (existsIdx !== -1) {{
+                const removed = userWatchlist[existsIdx];
+                userWatchlist.splice(existsIdx, 1);
+                saveStore('cinevibe_watchlist', userWatchlist);
+                showToast(`Removed "${{m.title}}" from Watchlist`, false, () => {{
+                    userWatchlist.unshift(removed);
+                    saveStore('cinevibe_watchlist', userWatchlist);
+                    updateWatchlistBadge();
+                    renderSections();
+                }});
+            }} else {{
+                userWatchlist.unshift(compactSnapshot(m));
+                saveStore('cinevibe_watchlist', userWatchlist);
+                showToast(`Saved "${{m.title}}" to Watchlist!`);
+            }}
+            updateWatchlistBadge();
+            renderSections();
+        }}
+
+        function toggleCardWatched(e, id) {{
+            if (e) e.stopPropagation();
+            const m = findMovieById(id);
+            if (!m) return;
+            toggleWatchedObj(m);
+        }}
+
+        function toggleCurrentWatched() {{
+            if (!selectedMovie) return;
+            toggleWatchedObj(selectedMovie);
+            syncModalToolbarUI();
+        }}
+
+        function toggleWatchedObj(m) {{
+            if (userWatched[m.id]) {{
+                delete userWatched[m.id];
+                showToast(`Marked "${{m.title}}" unwatched`);
+            }} else {{
+                userWatched[m.id] = {{ title: m.title, ts: Date.now(), poster_url: m.poster_url, year: m.year, quality: m.quality }};
+                showToast(`Marked "${{m.title}}" as Watched ✔`);
+            }}
+            saveStore('cinevibe_watched', userWatched);
+        }}
+
+        function recordContinueWatching(m, extra = {{}}) {{
+            if (!m || !m.id) return;
+            const snap = {{ ...compactSnapshot(m), ...extra, ts: Date.now() }};
+            userContinue = [snap, ...userContinue.filter(x => x.id !== m.id)].slice(0, 20);
+            saveStore('cinevibe_continue', userContinue);
+            renderSections();
+        }}
+
+        function recordDownloadLog(m, qLabel, epLabel) {{
+            userDownloads = [{{
+                id: m.id, title: m.title, q: qLabel, ep: epLabel || '', ts: Date.now()
+            }}, ...userDownloads].slice(0, 50);
+            saveStore('cinevibe_downloads', userDownloads);
+        }}
+
+        function setUserRating(stars) {{
+            if (!selectedMovie) return;
+            userRatings[selectedMovie.id] = stars;
+            saveStore('cinevibe_ratings', userRatings);
+            syncModalToolbarUI();
+            showToast(`You rated "${{selectedMovie.title}}" ${{stars}}/5 ⭐`);
+        }}
+
+        function saveMovieNote(val) {{
+            if (!selectedMovie) return;
+            userNotes[selectedMovie.id] = val.trim();
+            saveStore('cinevibe_notes', userNotes);
+            const st = document.getElementById('noteSavedStatus');
+            if (st) st.innerText = val.trim() ? 'Saved ✔' : '';
+        }}
+
+        function syncModalToolbarUI() {{
+            if (!selectedMovie) return;
+            const inWl = userWatchlist.some(x => x.id === selectedMovie.id);
+            const wlBtn = document.getElementById('modalWatchlistBtn');
+            if (wlBtn) {{
+                wlBtn.innerHTML = inWl
+                    ? '<i class="fa-solid fa-heart text-rose-500"></i><span>In Watchlist</span>'
+                    : '<i class="fa-regular fa-heart text-rose-400"></i><span>Save Watchlist</span>';
+            }}
+            const isW = Boolean(userWatched[selectedMovie.id]);
+            const wBtn = document.getElementById('modalWatchedBtn');
+            if (wBtn) {{
+                wBtn.innerHTML = isW
+                    ? '<i class="fa-solid fa-circle-check text-emerald-400"></i><span>Watched ✔</span>'
+                    : '<i class="fa-regular fa-circle-check text-emerald-400"></i><span>Mark Watched</span>';
+            }}
+            const rBox = document.getElementById('userStarRatingBox');
+            const curStar = userRatings[selectedMovie.id] || 0;
+            if (rBox) {{
+                rBox.innerHTML = [1, 2, 3, 4, 5].map(n =>
+                    `<button onclick="setUserRating(${{n}})" class="${{n <= curStar ? 'text-brand-gold' : 'text-gray-500 hover:text-brand-gold'}}"><i class="fa-solid fa-star"></i></button>`
+                ).join('');
+            }}
+            const noteEl = document.getElementById('movieNoteInput');
+            if (noteEl) noteEl.value = userNotes[selectedMovie.id] || '';
+            const st = document.getElementById('noteSavedStatus');
+            if (st) st.innerText = userNotes[selectedMovie.id] ? 'Saved ✔' : '';
+        }}
+
+        // Movie & Series Details Modal
+        function openMovieDetails(id) {{
+            const m = findMovieById(id);
             if (!m) return;
             selectedMovie = m;
+            selectedSeasonKey = null;
+            selectedEpisodeObj = null;
+            selectedVariantObj = null;
+            closeInlinePlayer();
 
-            document.getElementById('modalBackdrop').style.backgroundImage = 'none';
-            document.getElementById('modalBackdrop').style.backgroundImage = `url('${{m.backdrop_url || m.poster_url}}')`;
-            document.getElementById('modalPoster').src = m.poster_url;
-            document.getElementById('modalQuality').innerText = m.quality;
-            document.getElementById('modalYear').innerText = m.year;
-            document.getElementById('modalRuntime').innerText = `• ${{m.runtime}}`;
-            document.getElementById('modalRating').innerHTML = `<i class="fa-solid fa-star text-[10px]"></i> ${{m.rating}}`;
-            document.getElementById('modalTitle').innerText = m.title;
-            document.getElementById('modalOriginalTitle').innerText = m.file_name;
-            document.getElementById('modalOverview').innerText = m.overview;
-            document.getElementById('modalDirector').innerText = m.director;
-            document.getElementById('modalLanguages').innerText = m.languages.join(', ');
+            const safeBg = (m.backdrop_url || m.poster_url || svgPosterUrl(m.title, m.year, m.quality)).replace(/"/g, '%22');
+            document.getElementById('modalBackdrop').style.backgroundImage = `url("${{safeBg}}")`;
 
+            const modalPoster = document.getElementById('modalPoster');
+            modalPoster.dataset.title = m.title || 'CineVibe';
+            modalPoster.dataset.year = m.year || 'CineVibe';
+            modalPoster.dataset.quality = m.quality || 'HD';
+            modalPoster.onerror = function() {{ handleImageError(this); }};
+            modalPoster.src = m.poster_url || svgPosterUrl(m.title, m.year, m.quality);
+            modalPoster.alt = m.title || 'Poster';
+
+            document.getElementById('modalQuality').innerText = m.quality || '1080p HD';
+            document.getElementById('modalYear').innerText = m.year || 'Archive';
+            document.getElementById('modalRuntime').innerText = `• ${{m.runtime || m.file_size_human || 'HD'}}`;
+            document.getElementById('modalRating').innerHTML = `<i class="fa-solid fa-star text-[10px]"></i> ${{escapeHtml(m.rating ?? '8.0')}}`;
+            document.getElementById('modalTitle').innerText = m.title || 'Untitled';
+            document.getElementById('modalOriginalTitle').innerText = m.file_name || m.title || '';
+            document.getElementById('modalOverview').innerText = m.overview || 'Authorized CineVibe media file.';
+            document.getElementById('modalLanguages').innerText = Array.isArray(m.languages) && m.languages.length ? m.languages.join(', ') : 'Multi-Audio';
+
+            const tech = parseMediaTechInfo(m.file_name, m.file_size_human);
+            const audioBadge = document.getElementById('modalAudioBadge');
+            if (audioBadge) audioBadge.innerText = tech.isDual ? 'Dual Audio' : (Array.isArray(m.languages) && m.languages[0]) || 'Original';
+
+            // Clickable Director & Cast/Genres
+            const dirName = m.director || 'CineVibe Studio';
+            document.getElementById('modalDirector').innerHTML = `<button onclick="filterByTag('${{escapeAttr(dirName)}}')" class="hover:text-brand-gold underline-offset-2 hover:underline text-left">${{escapeHtml(dirName)}}</button>`;
+            const tags = [...(Array.isArray(m.cast) ? m.cast.slice(0, 3) : []), ...(Array.isArray(m.genres) ? m.genres.slice(0, 3) : [])];
+            document.getElementById('modalCastChips').innerHTML = tags.map(t =>
+                `<button onclick="filterByTag('${{escapeAttr(t)}}')" class="px-2 py-0.5 rounded bg-white/10 hover:bg-brand-gold hover:text-black text-[10px] font-semibold text-white transition">${{escapeHtml(t)}}</button>`
+            ).join('');
+
+            const isSeries = Boolean(m.tv || m.seasons || m.type === 'series' || m.type === 'kdrama' || m.type === 'anime' || ['series', 'kdrama', 'anime'].includes(m.category));
+            const seriesBox = document.getElementById('seriesEpisodeExplorer');
+            if (isSeries) {{
+                seriesBox.classList.remove('hidden');
+                const seasons = (m.seasons && Object.keys(m.seasons).length > 0) ? m.seasons : buildFallbackSeasons(m);
+                renderSeriesExplorer(seasons);
+            }} else {{
+                seriesBox.classList.add('hidden');
+                const variants = (Array.isArray(m.variants) && m.variants.length > 0) ? m.variants : buildFallbackVariants(m);
+                renderResolutionSelector(variants);
+            }}
+
+            syncModalToolbarUI();
+            renderSimilarMovies(m);
+            recordContinueWatching(m);
             openModal('movieDetailsModal');
+            fetchLiveTitleFiles(m, isSeries);
         }}
 
-        // Trigger Local Stream or Download
+        function filterByTag(tag) {{
+            closeModal('movieDetailsModal');
+            quickSearch(tag);
+        }}
+
+        function updateMediaInfoStrip(fn, sizeHuman) {{
+            const el = document.getElementById('mediaInfoStrip');
+            if (!el) return;
+            const info = parseMediaTechInfo(fn, sizeHuman);
+            el.innerHTML = `
+                <div><span class="text-[10px] text-brand-muted uppercase block">Source Rip</span><span class="font-bold text-white">${{escapeHtml(info.source)}}</span></div>
+                <div><span class="text-[10px] text-brand-muted uppercase block">Video Codec</span><span class="font-bold text-brand-gold">${{escapeHtml(info.codec)}}</span></div>
+                <div><span class="text-[10px] text-brand-muted uppercase block">Audio Track</span><span class="font-bold text-white">${{escapeHtml(info.audio)}}</span></div>
+                <div><span class="text-[10px] text-brand-muted uppercase block">Subtitles</span><span class="font-bold text-emerald-400">${{escapeHtml(info.subs)}}</span></div>
+                <div><span class="text-[10px] text-brand-muted uppercase block">Est. Download</span><span class="font-bold text-white">${{escapeHtml(info.eta)}}</span></div>
+            `;
+        }}
+
+        function renderSimilarMovies(m) {{
+            const sec = document.getElementById('similarMoviesSection');
+            const grid = document.getElementById('similarMoviesGrid');
+            if (!sec || !grid) return;
+            const baseWord = String(m.title || '').split(/[:\\-\\(]/)[0].trim().toLowerCase();
+            const sim = MOVIES_CATALOG.filter(x => x.id !== m.id && (
+                (baseWord.length >= 4 && (x.title || '').toLowerCase().includes(baseWord)) ||
+                (x.category === m.category && Array.isArray(x.genres) && Array.isArray(m.genres) && x.genres.some(g => m.genres.includes(g)))
+            )).slice(0, 8);
+            if (!sim.length) {{ sec.classList.add('hidden'); return; }}
+            grid.innerHTML = sim.map(s => `
+                <div onclick="openMovieDetails('${{escapeAttr(s.id)}}')" class="shrink-0 w-28 bg-brand-dark rounded-xl overflow-hidden border border-white/10 hover:border-brand-gold cursor-pointer transition p-1.5">
+                    <img src="${{escapeAttr(s.poster_url)}}" referrerpolicy="no-referrer" data-title="${{escapeAttr(s.title)}}" data-year="${{escapeAttr(s.year)}}" onerror="handleImageError(this)" class="w-full h-36 object-cover rounded-lg mb-1">
+                    <div class="text-[10px] font-bold text-white line-clamp-1">${{escapeHtml(s.title)}}</div>
+                    <div class="text-[9px] text-brand-gold">⭐ ${{escapeHtml(s.rating ?? '8.0')}}</div>
+                </div>
+            `).join('');
+            sec.classList.remove('hidden');
+        }}
+
+        function buildFallbackVariants(m) {{
+            const baseFid = m.file_id || '';
+            const baseQ = String(m.quality || '1080p').split(' ')[0];
+            return [{{
+                q: baseQ,
+                h: baseQ.includes('4K') ? 2160 : (parseInt(baseQ, 10) || 1080),
+                s: m.file_size_human || 'HD',
+                id: baseFid,
+                fn: m.file_name || m.title || 'video',
+                adaptive: false
+            }}];
+        }}
+
+        function buildFallbackSeasons(m) {{
+            return {{
+                "1": [{{
+                    ep: 1, ep_end: 1, label: "Episode 1", combined: false, variants: buildFallbackVariants(m)
+                }}]
+            }};
+        }}
+
+        async function fetchLiveTitleFiles(m, isSeries) {{
+            const cacheKey = `${{(m.title || '').toLowerCase()}}|${{m.year || ''}}|${{isSeries ? 1 : 0}}`;
+            const badge = document.getElementById('seriesSyncBadge');
+            if (TITLE_FILES_CACHE.has(cacheKey)) {{
+                applyLiveTitleFiles(TITLE_FILES_CACHE.get(cacheKey), m, isSeries);
+                return;
+            }}
+            if (titleFilesAbort) titleFilesAbort.abort();
+            titleFilesAbort = new AbortController();
+            if (isSeries && badge) badge.classList.remove('hidden');
+            try {{
+                const url = `${{botBaseUrl}}/api/title_files?title=${{encodeURIComponent(m.title || '')}}&year=${{encodeURIComponent(m.year || '')}}&tv=${{isSeries ? 'true' : 'false'}}`;
+                const res = await fetch(url, {{ signal: titleFilesAbort.signal }});
+                if (!res || !res.ok) return;
+                const data = await res.json();
+                TITLE_FILES_CACHE.set(cacheKey, data);
+                if (selectedMovie && selectedMovie.id === m.id) {{
+                    applyLiveTitleFiles(data, m, isSeries);
+                }}
+            }} catch (e) {{}} finally {{
+                if (badge) badge.classList.add('hidden');
+            }}
+        }}
+
+        function applyLiveTitleFiles(data, m, isSeries) {{
+            if (!data) return;
+            if (isSeries && data.seasons && Object.keys(data.seasons).length > 0) {{
+                m.seasons = data.seasons;
+                renderSeriesExplorer(data.seasons);
+            }} else if (!isSeries && Array.isArray(data.variants) && data.variants.length > 0) {{
+                m.variants = data.variants;
+                renderResolutionSelector(data.variants);
+            }}
+        }}
+
+        function renderSeriesExplorer(seasonsObj) {{
+            window._activeSeasonsObj = seasonsObj;
+            const seasonKeys = Object.keys(seasonsObj).sort((a, b) => Number(a) - Number(b));
+            if (seasonKeys.length === 0) return;
+            if (!selectedSeasonKey || !seasonsObj[selectedSeasonKey]) selectedSeasonKey = seasonKeys[0];
+
+            const tabsEl = document.getElementById('seasonTabsContainer');
+            tabsEl.innerHTML = seasonKeys.map(sk => {{
+                const isAct = sk === selectedSeasonKey;
+                const epsCount = (seasonsObj[sk] || []).length;
+                return `<button onclick="selectSeason('${{escapeAttr(sk)}}')" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition ${{isAct ? 'bg-brand-gold text-black' : 'bg-white/5 hover:bg-white/10 text-white border border-white/10'}}">Season ${{escapeHtml(sk)}} (${{epsCount}})</button>`;
+            }}).join('');
+
+            renderSeasonEpisodes(selectedSeasonKey);
+        }}
+
+        function selectSeason(seasonKey) {{
+            selectedSeasonKey = seasonKey;
+            selectedEpisodeObj = null;
+            renderSeriesExplorer(window._activeSeasonsObj || {{}});
+        }}
+
+        function renderSeasonEpisodes(seasonKey) {{
+            const seasonsObj = window._activeSeasonsObj || {{}};
+            const eps = seasonsObj[seasonKey] || [];
+            const listEl = document.getElementById('episodeListContainer');
+            if (eps.length === 0) {{
+                listEl.innerHTML = `<div class="col-span-full text-xs text-brand-muted py-4 text-center">No episodes found in this season.</div>`;
+                return;
+            }}
+            if (!selectedEpisodeObj || !eps.includes(selectedEpisodeObj)) selectedEpisodeObj = eps[0];
+
+            const watchedEps = loadStore('cinevibe_watched_eps', {{}});
+            listEl.innerHTML = eps.map((ep, idx) => {{
+                const isAct = ep === selectedEpisodeObj;
+                const bestQ = ep.variants && ep.variants[0] ? ep.variants[0].q : 'HD';
+                const epKey = `${{selectedMovie?.id || ''}}_S${{seasonKey}}_${{ep.label}}`;
+                const done = Boolean(watchedEps[epKey]);
+                return `
+                    <button onclick="selectEpisode(${{idx}})" class="p-2.5 rounded-xl text-left border transition ${{isAct ? 'bg-brand-gold text-black border-brand-gold font-extrabold' : 'bg-white/5 hover:bg-white/10 text-white border-white/10'}}">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs font-bold line-clamp-1">${{done ? '✔ ' : ''}}${{escapeHtml(ep.label)}}</span>
+                            <span class="text-[9px] px-1.5 py-0.5 rounded ${{isAct ? 'bg-black/20 text-black' : 'bg-black/50 text-brand-gold'}}">${{escapeHtml(bestQ)}}</span>
+                        </div>
+                        <span class="text-[10px] block mt-0.5 ${{isAct ? 'text-black/75' : 'text-brand-muted'}}">${{ep.variants ? ep.variants.length : 1}} quality option(s)</span>
+                    </button>
+                `;
+            }}).join('');
+
+            document.getElementById('selectedEpisodeBadge').innerText = `Season ${{seasonKey}} • ${{selectedEpisodeObj.label}}`;
+            const curIdx = eps.indexOf(selectedEpisodeObj);
+            const prevBtn = document.getElementById('prevEpBtn');
+            const nextBtn = document.getElementById('nextEpBtn');
+            if (prevBtn) prevBtn.disabled = curIdx <= 0;
+            if (nextBtn) nextBtn.disabled = curIdx >= eps.length - 1;
+
+            const epVariants = (selectedEpisodeObj.variants && selectedEpisodeObj.variants.length > 0) ? selectedEpisodeObj.variants : buildFallbackVariants(selectedMovie);
+            renderResolutionSelector(epVariants);
+        }}
+
+        function selectEpisode(idx) {{
+            const seasonsObj = window._activeSeasonsObj || {{}};
+            const eps = seasonsObj[selectedSeasonKey] || [];
+            if (!eps[idx]) return;
+            selectedEpisodeObj = eps[idx];
+            selectedVariantObj = null;
+            renderSeasonEpisodes(selectedSeasonKey);
+        }}
+
+        function stepEpisode(delta) {{
+            const seasonsObj = window._activeSeasonsObj || {{}};
+            const eps = seasonsObj[selectedSeasonKey] || [];
+            const curIdx = eps.indexOf(selectedEpisodeObj);
+            const nextIdx = curIdx + delta;
+            if (nextIdx >= 0 && nextIdx < eps.length) {{
+                selectEpisode(nextIdx);
+            }}
+        }}
+
+        function renderResolutionSelector(nativeVariants) {{
+            const baseFileId = (nativeVariants[0] && nativeVariants[0].id) || (selectedMovie && selectedMovie.file_id) || '';
+            const baseFileName = (nativeVariants[0] && nativeVariants[0].fn) || (selectedMovie && selectedMovie.file_name) || 'video';
+            const existingQs = new Set(nativeVariants.map(v => String(v.q || '').toLowerCase()));
+            const allOptions = nativeVariants.map(v => ({{ ...v, adaptive: false }}));
+
+            const adaptiveLevels = [
+                {{ q: '720p', h: 720, s: 'Data Saver' }},
+                {{ q: '480p', h: 480, s: 'Data Saver' }},
+                {{ q: '360p', h: 360, s: 'Low Data' }},
+                {{ q: '240p', h: 240, s: 'Ultra Low' }},
+                {{ q: '144p', h: 144, s: 'Min Data' }}
+            ];
+            if (baseFileId) {{
+                adaptiveLevels.forEach(lvl => {{
+                    if (!existingQs.has(lvl.q.toLowerCase())) {{
+                        allOptions.push({{ q: lvl.q, h: lvl.h, s: lvl.s, id: baseFileId, fn: baseFileName, adaptive: true }});
+                    }}
+                }});
+            }}
+
+            allOptions.sort((a, b) => (b.h || 0) - (a.h || 0));
+            window._activeVariantOptions = allOptions;
+
+            let defaultIdx = 0;
+            if (activeQuality) {{
+                const qIdx = allOptions.findIndex(v => v.q.toLowerCase() === activeQuality.toLowerCase());
+                if (qIdx !== -1) defaultIdx = qIdx;
+            }} else if (dataSaverMode) {{
+                const dsIdx = allOptions.findIndex(v => v.q === '360p' || v.q === '480p');
+                if (dsIdx !== -1) defaultIdx = dsIdx;
+            }}
+            selectedVariantObj = allOptions[defaultIdx] || allOptions[0];
+            drawResolutionButtons();
+        }}
+
+        function drawResolutionButtons() {{
+            const container = document.getElementById('resolutionButtonsContainer');
+            const options = window._activeVariantOptions || [];
+            container.innerHTML = options.map((v, idx) => {{
+                const isAct = v === selectedVariantObj;
+                const tag = v.adaptive ? v.s : `${{v.s}} • Direct`;
+                return `
+                    <button onclick="selectVariant(${{idx}})" class="px-3 py-1.5 rounded-xl text-left border transition ${{isAct ? 'bg-brand-gold text-black border-brand-gold font-extrabold' : 'bg-brand-dark hover:bg-white/10 text-white border-white/10'}}">
+                        <span class="text-xs font-bold">${{escapeHtml(v.q)}}</span>
+                        <span class="text-[10px] ml-1 ${{isAct ? 'text-black/75' : (v.adaptive ? 'text-amber-300' : 'text-emerald-400')}}">${{escapeHtml(tag)}}</span>
+                    </button>
+                `;
+            }}).join('');
+
+            if (selectedVariantObj) {{
+                document.getElementById('selectedVariantInfo').innerText = `${{selectedVariantObj.q}} • ${{selectedVariantObj.adaptive ? 'Adaptive Stream' : selectedVariantObj.s + ' Direct'}}`;
+                document.getElementById('modalQuality').innerText = selectedVariantObj.q;
+                document.getElementById('modalOriginalTitle').innerText = selectedVariantObj.fn || selectedMovie?.file_name || '';
+                updateMediaInfoStrip(selectedVariantObj.fn || selectedMovie?.file_name, selectedVariantObj.s || selectedMovie?.file_size_human);
+            }}
+        }}
+
+        function selectVariant(idx) {{
+            const options = window._activeVariantOptions || [];
+            if (!options[idx]) return;
+            selectedVariantObj = options[idx];
+            drawResolutionButtons();
+        }}
+
+        function setActiveMirror(mode) {{
+            activeMirrorMode = mode;
+            document.querySelectorAll('.mirror-btn').forEach(b => {{
+                const isAct = b.dataset.mirror === mode;
+                b.className = isAct
+                    ? 'mirror-btn px-2.5 py-1 rounded-lg bg-brand-gold text-black font-bold'
+                    : 'mirror-btn px-2.5 py-1 rounded-lg bg-white/5 text-white hover:bg-white/10 font-semibold';
+            }});
+            showToast(`Active server switched to: ${{mode.toUpperCase()}}`);
+        }}
+
+        function buildStreamUrl(movie, mode) {{
+            const v = selectedVariantObj;
+            const fileId = (v && v.id) || movie.file_id || '';
+            if (v && v.adaptive && fileId) {{
+                const qParam = encodeURIComponent(v.q.toLowerCase());
+                const titleParam = encodeURIComponent(`${{movie.title || 'CineVibe'}}`);
+                return mode === 'download'
+                    ? `${{botBaseUrl}}/stream_q/${{encodeURIComponent(fileId)}}?q=${{qParam}}&download=1`
+                    : (mode === 'raw' ? `${{botBaseUrl}}/stream_q/${{encodeURIComponent(fileId)}}?q=${{qParam}}` : `${{botBaseUrl}}/watch_q/${{encodeURIComponent(fileId)}}?q=${{qParam}}&title=${{titleParam}}`);
+            }}
+            if (fileId) {{
+                if (mode === 'download' || mode === 'raw' || activeMirrorMode === 'direct') {{
+                    return `${{botBaseUrl}}/file/${{encodeURIComponent(fileId)}}${{mode === 'raw' ? '?stream=1' : ''}}`;
+                }}
+                return `${{botBaseUrl}}/watch_file/${{encodeURIComponent(fileId)}}`;
+            }}
+            const baseName = String((v && v.fn) || movie.file_name || movie.title || 'video').trim();
+            const withExt = /\\.(mkv|mp4|avi|webm)$/i.test(baseName) ? baseName : baseName + '.mkv';
+            const sanitizedName = encodeURIComponent(withExt.replace(/\\s+/g, '+'));
+            return `${{botBaseUrl}}/${{movie.stream_msg_id}}/${{sanitizedName}}?hash=${{movie.stream_hash}}`;
+        }}
+
+        function markCurrentEpisodeDone() {{
+            if (selectedMovie && selectedEpisodeObj && selectedSeasonKey) {{
+                const watchedEps = loadStore('cinevibe_watched_eps', {{}});
+                watchedEps[`${{selectedMovie.id}}_S${{selectedSeasonKey}}_${{selectedEpisodeObj.label}}`] = true;
+                saveStore('cinevibe_watched_eps', watchedEps);
+            }}
+        }}
+
         function triggerStream(mode) {{
             if (!selectedMovie) return;
-            
-            const fileId = selectedMovie.file_id || '';
-            const sanitizedName = encodeURIComponent(selectedMovie.file_name.replace(/\\s+/g, '+') + '.mkv');
-            const streamUrl = fileId 
-                ? `${{botBaseUrl}}/${{mode === 'download' ? 'file' : 'watch_file'}}/${{fileId}}`
-                : `${{botBaseUrl}}/${{selectedMovie.stream_msg_id}}/${{sanitizedName}}?hash=${{selectedMovie.stream_hash}}`;
+            const streamUrl = buildStreamUrl(selectedMovie, mode);
+            const qLabel = selectedVariantObj ? selectedVariantObj.q : (selectedMovie.quality || 'HD');
+            const epLabel = selectedEpisodeObj ? ` (${{selectedEpisodeObj.label}})` : '';
+            markCurrentEpisodeDone();
+            recordContinueWatching(selectedMovie, {{ lastEp: epLabel, lastQ: qLabel }});
+
+            if (mode === 'stream' && activeMirrorMode === 'vlc') {{
+                const rawUrl = buildStreamUrl(selectedMovie, 'raw');
+                const vlcUrl = `vlc://${{rawUrl}}`;
+                showToast('Launching external VLC / MX intent...');
+                window.location.href = vlcUrl;
+                return;
+            }}
 
             if (mode === 'download') {{
-                showToast(`Starting high-speed download for ${{selectedMovie.title}}...`);
-                window.location.href = streamUrl;
+                recordDownloadLog(selectedMovie, qLabel, epLabel);
+                showToast(`Starting ${{qLabel}} download for ${{selectedMovie.title}}${{epLabel}}...`);
+                const a = document.createElement('a');
+                a.href = streamUrl;
+                a.target = '_blank';
+                a.rel = 'noopener';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
             }} else {{
-                showToast(`Streaming ${{selectedMovie.title}} via ByteStreamer...`);
-                window.open(streamUrl, '_blank');
+                showToast(`Streaming ${{selectedMovie.title}}${{epLabel}} in ${{qLabel}}...`);
+                window.open(streamUrl, '_blank', 'noopener');
             }}
+        }}
+
+        function openInlinePlayer() {{
+            if (!selectedMovie) return;
+            const wrap = document.getElementById('inlineVideoPlayerWrap');
+            const vid = document.getElementById('inlineVideoEl');
+            const titleEl = document.getElementById('inlinePlayerTitle');
+            const rawSrc = buildStreamUrl(selectedMovie, 'raw');
+            const qLabel = selectedVariantObj ? selectedVariantObj.q : 'HD';
+            const epLabel = selectedEpisodeObj ? ` • ${{selectedEpisodeObj.label}}` : '';
+            titleEl.innerText = `${{selectedMovie.title}}${{epLabel}} (${{qLabel}})`;
+            vid.src = rawSrc;
+            wrap.classList.remove('hidden');
+
+            // Resume playback timestamp
+            const progMap = loadStore('cinevibe_video_progress', {{}});
+            const progKey = `${{selectedMovie.id}}${{epLabel}}`;
+            vid.onloadedmetadata = () => {{
+                if (progMap[progKey] && progMap[progKey] > 5) vid.currentTime = progMap[progKey];
+            }};
+            vid.ontimeupdate = () => {{
+                if (vid.currentTime > 5) {{
+                    progMap[progKey] = Math.floor(vid.currentTime);
+                    saveStore('cinevibe_video_progress', progMap);
+                }}
+            }};
+            vid.play().catch(() => {{}});
+            markCurrentEpisodeDone();
+            recordContinueWatching(selectedMovie, {{ lastEp: epLabel, lastQ: qLabel }});
+            wrap.scrollIntoView({{ behavior: 'smooth', block: 'center' }});
+        }}
+
+        function closeInlinePlayer() {{
+            const wrap = document.getElementById('inlineVideoPlayerWrap');
+            const vid = document.getElementById('inlineVideoEl');
+            if (vid) {{ vid.pause(); vid.removeAttribute('src'); vid.load(); }}
+            if (wrap) wrap.classList.add('hidden');
+        }}
+
+        function setPlaybackSpeed(spd) {{
+            const vid = document.getElementById('inlineVideoEl');
+            if (vid) vid.playbackRate = parseFloat(spd) || 1;
         }}
 
         function copyStreamLink() {{
             if (!selectedMovie) return;
-            const fileId = selectedMovie.file_id || '';
-            const sanitizedName = encodeURIComponent(selectedMovie.file_name.replace(/\\s+/g, '+') + '.mkv');
-            const streamUrl = fileId
-                ? `${{botBaseUrl}}/watch_file/${{fileId}}`
-                : `${{botBaseUrl}}/${{selectedMovie.stream_msg_id}}/${{sanitizedName}}?hash=${{selectedMovie.stream_hash}}`;
-            navigator.clipboard.writeText(streamUrl).then(() => {{
-                showToast("Stream link copied to clipboard!");
+            copyTextSafe(buildStreamUrl(selectedMovie, 'stream'), 'Stream link copied to clipboard!');
+        }}
+
+        function copyTelegramPost() {{
+            if (!selectedMovie) return;
+            const m = selectedMovie;
+            const url = buildShareDeepLink(m.id);
+            const text = `🎬 *${{m.title}}* (${{m.year || ''}})\\n⭐ Rating: ${{m.rating ?? '8.0'}}\\n📀 Quality: ${{selectedVariantObj ? selectedVariantObj.q : m.quality}}\\n🔗 Watch/Download: ${{url}}`;
+            copyTextSafe(text, 'Formatted post copied!');
+        }}
+
+        function buildShareDeepLink(id) {{
+            const u = new URL(window.location.href);
+            u.search = '?movie=' + encodeURIComponent(id);
+            return u.toString();
+        }}
+
+        function copyShareDeepLink() {{
+            if (!selectedMovie) return;
+            copyTextSafe(buildShareDeepLink(selectedMovie.id), 'Shareable CineVibe movie link copied!');
+        }}
+
+        function shareWhatsApp() {{
+            if (!selectedMovie) return;
+            const msg = `Watch & Download "${{selectedMovie.title}}" (${{selectedMovie.year || ''}}) in 144p–4K on CineVibe: ${{buildShareDeepLink(selectedMovie.id)}}`;
+            window.open(`https://wa.me/?text=${{encodeURIComponent(msg)}}`, '_blank', 'noopener');
+        }}
+
+        function openQrModal() {{
+            if (!selectedMovie) return;
+            const url = buildStreamUrl(selectedMovie, 'stream');
+            document.getElementById('qrCodeImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${{encodeURIComponent(url)}}`;
+            document.getElementById('qrLabelText').innerText = `${{selectedMovie.title}} (${{selectedVariantObj ? selectedVariantObj.q : 'HD'}})`;
+            openModal('qrModal');
+        }}
+
+        function openTrailerModal() {{
+            if (!selectedMovie) return;
+            document.getElementById('trailerModalTitle').innerText = `${{selectedMovie.title}} — Official Trailer`;
+            const ytQuery = `${{selectedMovie.title}} ${{selectedMovie.year || ''}} official trailer`;
+            document.getElementById('trailerYoutubeBtn').href = `https://www.youtube.com/results?search_query=${{encodeURIComponent(ytQuery)}}`;
+            openModal('trailerModal');
+        }}
+
+        function openSubtitleSearch() {{
+            if (!selectedMovie) return;
+            window.open(`https://www.opensubtitles.org/en/search2/sublanguageid-all/moviename-${{encodeURIComponent(selectedMovie.title)}}`, '_blank', 'noopener');
+        }}
+
+        function openPosterLightbox() {{
+            const poster = document.getElementById('modalPoster');
+            if (!poster || !poster.src) return;
+            document.getElementById('lightboxImg').src = poster.src;
+            openModal('posterLightbox');
+        }}
+
+        function copyTextSafe(text, okMsg) {{
+            if (navigator.clipboard && navigator.clipboard.writeText) {{
+                navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => fallbackCopyText(text, okMsg));
+            }} else {{
+                fallbackCopyText(text, okMsg);
+            }}
+        }}
+
+        function fallbackCopyText(text, okMsg = 'Copied to clipboard!') {{
+            try {{
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                const ok = document.execCommand('copy');
+                ta.remove();
+                showToast(ok ? okMsg : 'Copy failed — please copy manually.', !ok);
+            }} catch (e) {{
+                showToast('Copy failed — clipboard unavailable.', true);
+            }}
+        }}
+
+        // Personal Cinema Hub Drawer
+        function openLibraryHub(tab = 'watchlist') {{
+            openModal('libraryHubModal');
+            switchHubTab(tab);
+        }}
+
+        function switchHubTab(tab) {{
+            document.querySelectorAll('.hub-tab').forEach(b => {{
+                const act = b.dataset.hub === tab;
+                b.className = act
+                    ? 'hub-tab px-3 py-2 font-bold text-brand-gold border-b-2 border-brand-gold shrink-0'
+                    : 'hub-tab px-3 py-2 font-bold text-brand-muted hover:text-white shrink-0';
             }});
+            const box = document.getElementById('libraryHubContent');
+            if (!box) return;
+
+            if (tab === 'watchlist') {{
+                box.innerHTML = renderHubListHtml(userWatchlist, 'No saved titles yet. Click ❤️ on any movie or series!');
+            }} else if (tab === 'continue') {{
+                box.innerHTML = renderHubListHtml(userContinue, 'No recently played titles yet.');
+            }} else if (tab === 'watched') {{
+                const list = Object.entries(userWatched).map(([id, v]) => ({{ id, ...v }}));
+                box.innerHTML = renderHubListHtml(list, 'No watched titles marked yet.');
+            }} else if (tab === 'downloads') {{
+                if (!userDownloads.length) {{ box.innerHTML = '<p class="text-xs text-brand-muted py-8 text-center">No downloads logged yet.</p>'; return; }}
+                box.innerHTML = userDownloads.map(d => `
+                    <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between text-xs cursor-pointer hover:border-brand-gold/40" onclick="closeModal('libraryHubModal');openMovieDetails('${{escapeAttr(d.id)}}')">
+                        <div>
+                            <div class="font-bold text-white">${{escapeHtml(d.title)}} ${{escapeHtml(d.ep || '')}}</div>
+                            <div class="text-[10px] text-brand-muted">${{escapeHtml(d.q)}} • ${{new Date(d.ts).toLocaleString()}}</div>
+                        </div>
+                        <span class="text-brand-gold font-bold">Open →</span>
+                    </div>
+                `).join('');
+            }} else if (tab === 'requests') {{
+                if (!userRequests.length) {{ box.innerHTML = '<p class="text-xs text-brand-muted py-8 text-center">No movie requests submitted yet. Click Request in header!</p>'; return; }}
+                box.innerHTML = userRequests.map(r => {{
+                    const fulfilled = MOVIES_CATALOG.some(m => (m.title || '').toLowerCase().includes((r.title || '').toLowerCase()));
+                    return `
+                        <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between text-xs">
+                            <div>
+                                <div class="font-bold text-white">${{escapeHtml(r.title)}} (${{escapeHtml(r.year || 'Any')}})</div>
+                                <div class="text-[10px] text-brand-muted">${{escapeHtml(r.type)}} • ${{escapeHtml(r.language)}} • ${{escapeHtml(r.quality)}}</div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${{fulfilled ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-brand-gold'}}">${{fulfilled ? '✔ Available' : 'Queued'}}</span>
+                        </div>
+                    `;
+                }}).join('');
+            }} else if (tab === 'backup') {{
+                box.innerHTML = `
+                    <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3 text-xs">
+                        <p class="text-brand-muted">Export your Watchlist, Watched status, Continue Watching, Notes & Ratings as a JSON backup or restore on another device.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="exportUserBackup()" class="px-4 py-2 rounded-xl bg-brand-gold text-black font-bold">Export My Data (.json)</button>
+                            <label class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer">
+                                Import Backup <input type="file" accept=".json" class="hidden" onchange="importUserBackup(this)">
+                            </label>
+                            <button onclick="clearUserHubData()" class="px-4 py-2 rounded-xl bg-rose-500/20 text-rose-300 font-bold">Clear All History</button>
+                        </div>
+                    </div>
+                `;
+            }}
+        }}
+
+        function renderHubListHtml(list, emptyMsg) {{
+            if (!list || !list.length) return `<p class="text-xs text-brand-muted py-8 text-center">${{emptyMsg}}</p>`;
+            return `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">` + list.map(m => `
+                <div onclick="closeModal('libraryHubModal');openMovieDetails('${{escapeAttr(m.id)}}')" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center gap-3 cursor-pointer transition">
+                    <img src="${{escapeAttr(m.poster_url || svgPosterUrl(m.title, m.year, m.quality))}}" referrerpolicy="no-referrer" data-title="${{escapeAttr(m.title)}}" data-year="${{escapeAttr(m.year)}}" onerror="handleImageError(this)" class="w-11 h-16 object-cover rounded-lg bg-brand-dark shrink-0">
+                    <div class="min-w-0 flex-1">
+                        <div class="text-xs font-bold text-white truncate">${{escapeHtml(m.title)}}</div>
+                        <div class="text-[10px] text-brand-muted">${{escapeHtml(m.year || '')}} • ${{escapeHtml(m.lastQ || m.quality || 'HD')}} ${{escapeHtml(m.lastEp || '')}}</div>
+                    </div>
+                    <span class="text-brand-gold text-xs font-bold">Open →</span>
+                </div>
+            `).join('') + `</div>`;
+        }}
+
+        function exportUserBackup() {{
+            const data = {{
+                watchlist: userWatchlist, watched: userWatched, continueWatching: userContinue,
+                downloads: userDownloads, ratings: userRatings, notes: userNotes, requests: userRequests
+            }};
+            const a = document.createElement('a');
+            a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(data, null, 2));
+            a.download = 'cinevibe_my_hub_backup.json';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            showToast('Backup exported!');
+        }}
+
+        function importUserBackup(input) {{
+            const file = input.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {{
+                try {{
+                    const d = JSON.parse(reader.result);
+                    if (Array.isArray(d.watchlist)) {{ userWatchlist = d.watchlist; saveStore('cinevibe_watchlist', userWatchlist); }}
+                    if (d.watched) {{ userWatched = d.watched; saveStore('cinevibe_watched', userWatched); }}
+                    if (Array.isArray(d.continueWatching)) {{ userContinue = d.continueWatching; saveStore('cinevibe_continue', userContinue); }}
+                    if (Array.isArray(d.downloads)) {{ userDownloads = d.downloads; saveStore('cinevibe_downloads', userDownloads); }}
+                    if (d.ratings) {{ userRatings = d.ratings; saveStore('cinevibe_ratings', userRatings); }}
+                    if (d.notes) {{ userNotes = d.notes; saveStore('cinevibe_notes', userNotes); }}
+                    if (Array.isArray(d.requests)) {{ userRequests = d.requests; saveStore('cinevibe_requests', userRequests); }}
+                    updateWatchlistBadge();
+                    renderSections();
+                    switchHubTab('watchlist');
+                    showToast('Backup restored successfully!');
+                }} catch (e) {{ showToast('Invalid backup file.', true); }}
+            }};
+            reader.readAsText(file);
+        }}
+
+        function clearUserHubData() {{
+            userWatchlist = []; userWatched = {{}}; userContinue = []; userDownloads = [];
+            saveStore('cinevibe_watchlist', []); saveStore('cinevibe_watched', {{}});
+            saveStore('cinevibe_continue', []); saveStore('cinevibe_downloads', []);
+            updateWatchlistBadge();
+            renderSections();
+            switchHubTab('watchlist');
+            showToast('Personal hub cleared.');
+        }}
+
+        // Community Requests & Broken Link Reports
+        async function submitMovieRequest(e) {{
+            e.preventDefault();
+            const payload = {{
+                title: document.getElementById('reqTitleInput').value.trim(),
+                year: document.getElementById('reqYearInput').value.trim(),
+                type: document.getElementById('reqTypeInput').value,
+                language: document.getElementById('reqLangInput').value,
+                quality: document.getElementById('reqQualInput').value,
+                notes: document.getElementById('reqNotesInput').value.trim(),
+                ts: Date.now()
+            }};
+            if (!payload.title) return;
+            userRequests.unshift(payload);
+            saveStore('cinevibe_requests', userRequests);
+            try {{
+                await fetch(`${{botBaseUrl}}/api/request`, {{
+                    method: 'POST', headers: {{ 'Content-Type': 'application/json' }}, body: JSON.stringify(payload)
+                }});
+            }} catch (err) {{}}
+            if (e && e.target && typeof e.target.reset === 'function') e.target.reset();
+            closeModal('requestModal');
+            showToast(`Request submitted for "${{payload.title}}"!`);
+        }}
+
+        function openReportModal() {{
+            if (!selectedMovie) return;
+            document.getElementById('reportMovieName').innerText = `${{selectedMovie.title}} (${{selectedVariantObj ? selectedVariantObj.q : 'HD'}})`;
+            openModal('reportModal');
+        }}
+
+        async function submitBrokenReport(e) {{
+            e.preventDefault();
+            if (!selectedMovie) return;
+            const payload = {{
+                movie_id: selectedMovie.id,
+                title: selectedMovie.title,
+                file_id: (selectedVariantObj && selectedVariantObj.id) || selectedMovie.file_id || '',
+                issue: document.getElementById('reportIssueSelect').value,
+                details: document.getElementById('reportDetailsInput').value.trim()
+            }};
+            try {{
+                await fetch(`${{botBaseUrl}}/api/report`, {{
+                    method: 'POST', headers: {{ 'Content-Type': 'application/json' }}, body: JSON.stringify(payload)
+                }});
+            }} catch (err) {{}}
+            if (e && e.target && typeof e.target.reset === 'function') e.target.reset();
+            closeModal('reportModal');
+            showToast('Thank you! Issue reported to CineVibe admins.');
         }}
 
         // CineVibe Gemini AI Search
+        function runAiPreset(promptText) {{
+            document.getElementById('aiQueryInput').value = promptText;
+            askGeminiAI();
+        }}
+
         async function askGeminiAI() {{
             const query = document.getElementById('aiQueryInput').value.trim();
             if (!query) {{
@@ -1108,60 +3354,81 @@ html_content = f'''<!DOCTYPE html>
             const matchedCards = document.getElementById('aiMatchedCards');
 
             try {{
-                // Smart keyword matcher on existing catalog
                 const qLower = query.toLowerCase();
-                const matched = MOVIES_CATALOG.filter(m => 
-                    qLower.includes(m.title.toLowerCase()) ||
-                    m.genres.some(g => qLower.includes(g.toLowerCase())) ||
-                    m.languages.some(l => qLower.includes(l.toLowerCase())) ||
+                let matched = MOVIES_CATALOG.filter(m => 
+                    qLower.includes((m.title || '').toLowerCase()) ||
+                    (Array.isArray(m.genres) && m.genres.some(g => qLower.includes(String(g).toLowerCase()))) ||
+                    (Array.isArray(m.languages) && m.languages.some(l => qLower.includes(String(l).toLowerCase()))) ||
                     (qLower.includes('anime') && m.category === 'anime') ||
-                    (qLower.includes('kdrama') && m.category === 'kdrama') ||
-                    (qLower.includes('k-drama') && m.category === 'kdrama') ||
-                    (qLower.includes('korea') && m.category === 'kdrama') ||
-                    (qLower.includes('action') && m.genres.includes('Action')) ||
-                    (qLower.includes('4k') && m.quality.includes('4K')) ||
-                    (qLower.includes(m.year.toString()))
+                    ((qLower.includes('kdrama') || qLower.includes('k-drama') || qLower.includes('korea')) && m.category === 'kdrama') ||
+                    (qLower.includes('bollywood') && m.category === 'bollywood') ||
+                    (qLower.includes('hollywood') && m.category === 'hollywood') ||
+                    (qLower.includes('south') && m.category === 'south') ||
+                    (qLower.includes('action') && Array.isArray(m.genres) && m.genres.includes('Action')) ||
+                    (qLower.includes('comedy') && Array.isArray(m.genres) && m.genres.includes('Comedy')) ||
+                    (qLower.includes('4k') && (m.quality || '').includes('4K')) ||
+                    (m.year && qLower.includes(String(m.year)))
                 );
+
+                if (matched.length < 3 && FULL_DB_INDEX && FULL_DB_INDEX.length > 0) {{
+                    const words = qLower.split(/\\s+/).filter(w => w.length >= 4 && !['movies', 'movie', 'dikhao', 'suggest', 'best', 'with', 'that', 'this', 'from', 'night'].includes(w));
+                    if (words.length > 0) {{
+                        for (let i = 0; i < FULL_DB_INDEX.length && matched.length < 6; i++) {{
+                            const item = FULL_DB_INDEX[i];
+                            const hay = `${{item.t || ''}} ${{item.y || ''}}`.toLowerCase();
+                            if (words.some(w => hay.includes(w))) {{
+                                matched.push(buildIndexEntryMovie(item, i));
+                            }}
+                        }}
+                    }}
+                }}
 
                 let aiText = "";
                 if (geminiApiKey) {{
-                    try {{
-                        const catalogBrief = MOVIES_CATALOG.map(m => `${{m.title}} (${{m.year}}, ${{m.genres.join('/')}})`).join(', ');
-                        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${{geminiApiKey}}`, {{
-                            method: 'POST',
-                            headers: {{ 'Content-Type': 'application/json' }},
-                            body: JSON.stringify({{
-                                contents: [{{
-                                    parts: [{{
-                                        text: `You are CineVibe AI Movie Concierge. The available catalog contains: ${{catalogBrief}}. User asked: "${{query}}". Respond in 2-3 friendly, cinematic sentences with the best matching title from the catalog.`
+                    const catalogBrief = MOVIES_CATALOG.slice(0, 80).map(m => `${{m.title}} (${{m.year}}, ${{(m.genres || []).join('/')}})`).join(', ');
+                    const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+                    for (const model of models) {{
+                        try {{
+                            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${{model}}:generateContent?key=${{encodeURIComponent(geminiApiKey)}}`, {{
+                                method: 'POST',
+                                headers: {{ 'Content-Type': 'application/json' }},
+                                body: JSON.stringify({{
+                                    contents: [{{
+                                        parts: [{{
+                                            text: `You are CineVibe AI Movie Concierge. The available catalog includes: ${{catalogBrief}}. User asked: "${{query}}". Respond in 2-3 friendly, cinematic sentences with the best matching title from the catalog.`
+                                        }}]
                                     }}]
-                                }}]
-                            }})
-                        }});
-                        const data = await response.json();
-                        if (data.candidates && data.candidates[0].content) {{
-                            aiText = data.candidates[0].content.parts[0].text;
-                        }}
-                    }} catch (e) {{}}
+                                }})
+                            }});
+                            const data = await response.json();
+                            const textPart = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                            if (response.ok && textPart) {{
+                                aiText = textPart;
+                                break;
+                            }}
+                        }} catch (e) {{}}
+                    }}
                 }}
 
                 if (!aiText) {{
                     if (matched.length > 0) {{
-                        aiText = `Found ${{matched.length}} great cinema titles matching "${{query}}" in CineVibe catalog! We recommend starting with **${{matched[0].title}}** (${{matched[0].year}}).`;
+                        aiText = `Found ${{matched.length}} great cinema titles matching "${{query}}" in CineVibe! Recommended pick: ${{matched[0].title}} (${{matched[0].year}}).`;
                     }} else {{
-                        aiText = `Here are our top recommended releases matching your cinema vibe! Explore our 4K UHD and anime catalog below.`;
+                        aiText = `Here are our top recommended releases matching your cinema vibe! Explore our 4K UHD and featured catalog below.`;
                     }}
                 }}
 
                 answerText.innerText = aiText;
-                const displayMatched = matched.length > 0 ? matched : MOVIES_CATALOG.slice(0, 3);
+                const displayMatched = (matched.length > 0 ? matched : MOVIES_CATALOG).slice(0, 6);
                 matchedCards.innerHTML = `
-                    <div class="grid grid-cols-3 gap-2.5 pt-2">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2">
                         ${{displayMatched.map(m => `
-                            <div class="bg-brand-card p-2 rounded-xl border border-white/5 cursor-pointer hover:border-brand-gold/40 transition" onclick="closeModal('aiModal'); openMovieDetails('${{m.id}}')">
-                                <img src="${{m.poster_url}}" referrerpolicy="no-referrer" class="w-full h-28 object-cover rounded-lg mb-1.5" onerror="handleImageError(this, '${{m.title.replace(/'/g, "\'")}}', '${{m.year}}')">
-                                <h5 class="text-[11px] font-bold text-white line-clamp-1">${{m.title}}</h5>
-                                <span class="text-[10px] text-brand-gold font-bold">⭐ ${{m.rating}}</span>
+                            <div class="bg-brand-card p-2 rounded-xl border border-white/5 cursor-pointer hover:border-brand-gold/40 transition" onclick="closeModal('aiModal'); openMovieDetails('${{escapeAttr(m.id)}}')">
+                                <img src="${{escapeAttr(m.poster_url || svgPosterUrl(m.title, m.year, m.quality))}}" referrerpolicy="no-referrer"
+                                     data-title="${{escapeAttr(m.title)}}" data-year="${{escapeAttr(m.year)}}" data-quality="${{escapeAttr(m.quality || 'HD')}}"
+                                     class="w-full h-28 object-cover rounded-lg mb-1.5" onerror="handleImageError(this)">
+                                <h5 class="text-[11px] font-bold text-white line-clamp-1">${{escapeHtml(m.title)}}</h5>
+                                <span class="text-[10px] text-brand-gold font-bold">⭐ ${{escapeHtml(m.rating ?? '8.0')}}</span>
                             </div>
                         `).join('')}}
                     </div>
@@ -1176,8 +3443,22 @@ html_content = f'''<!DOCTYPE html>
             }}
         }}
 
+        function refreshAllCaches() {{
+            TITLE_FILES_CACHE.clear();
+            LIVE_SEARCH_CACHE.clear();
+            autoSyncLiveCatalog();
+            loadFullDatabaseIndex();
+            showToast('Refreshing live catalog & 10K+ index...');
+        }}
+
         function saveSettings() {{
-            botBaseUrl = document.getElementById('botBaseUrlInput').value.trim();
+            let newUrl = document.getElementById('botBaseUrlInput').value.trim().replace(/\\/+$/, '');
+            if (!newUrl || !/^https?:\\/\\//i.test(newUrl)) {{
+                newUrl = DEFAULT_BOT_URL;
+                document.getElementById('botBaseUrlInput').value = newUrl;
+            }}
+            const urlChanged = newUrl !== botBaseUrl;
+            botBaseUrl = newUrl;
             geminiApiKey = document.getElementById('geminiApiKeyInput').value.trim();
 
             localStorage.setItem('cinevibe_bot_url', botBaseUrl);
@@ -1185,26 +3466,51 @@ html_content = f'''<!DOCTYPE html>
 
             showToast("Stream engine settings saved!");
             closeModal('settingsModal');
+            if (urlChanged) {{
+                autoSyncLiveCatalog();
+                checkStreamerHealth(false);
+            }}
         }}
 
         // Modal Helpers
         function openModal(id) {{
-            document.getElementById(id).classList.remove('hidden');
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('hidden');
         }}
         function closeModal(id) {{
-            document.getElementById(id).classList.add('hidden');
+            if (id === 'movieDetailsModal') closeInlinePlayer();
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
         }}
 
-        function showToast(msg, isError = false) {{
+        function runToastUndo() {{
+            if (typeof toastUndoFn === 'function') {{
+                const fn = toastUndoFn;
+                toastUndoFn = null;
+                fn();
+                document.getElementById('toastUndoBtn')?.classList.add('hidden');
+            }}
+        }}
+
+        function showToast(msg, isError = false, undoCallback = null) {{
             const toast = document.getElementById('toast');
+            const undoBtn = document.getElementById('toastUndoBtn');
             document.getElementById('toastMsg').innerText = msg;
             document.getElementById('toastIcon').className = isError 
-                ? 'fa-solid fa-circle-exclamation text-rose-500 text-lg'
-                : 'fa-solid fa-circle-check text-brand-gold text-lg';
-            toast.classList.remove('translate-y-24', 'opacity-0');
-            setTimeout(() => {{
-                toast.classList.add('translate-y-24', 'opacity-0');
-            }}, 3500);
+                ? 'fa-solid fa-circle-exclamation text-rose-500 text-lg shrink-0'
+                : 'fa-solid fa-circle-check text-brand-gold text-lg shrink-0';
+            toastUndoFn = typeof undoCallback === 'function' ? undoCallback : null;
+            if (undoBtn) {{
+                if (toastUndoFn) undoBtn.classList.remove('hidden');
+                else undoBtn.classList.add('hidden');
+            }}
+            toast.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+            toast.classList.add('pointer-events-auto');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {{
+                toast.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+                toast.classList.remove('pointer-events-auto');
+            }}, undoCallback ? 5000 : 3500);
         }}
     </script>
 </body>
