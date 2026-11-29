@@ -831,7 +831,7 @@ html_content = f'''<!DOCTYPE html>
                             <button onclick="closeInlinePlayer()" class="px-2.5 py-1 rounded bg-[#E50914]/25 hover:bg-[#E50914] text-white text-[11px] font-bold transition">Close</button>
                         </div>
                     </div>
-                    <video id="inlineVideoEl" controls playsinline crossorigin="anonymous" class="w-full max-h-80 rounded-xl bg-black"></video>
+                    <video id="inlineVideoEl" controls playsinline class="w-full max-h-80 rounded-xl bg-black"></video>
                     <!-- Live Audio Language & Subtitle Track Controls -->
                     <div class="flex flex-wrap items-center gap-2 pt-1 text-[11px] bg-[#141414] p-2.5 rounded-xl border border-white/10">
                         <label class="flex items-center gap-1.5 text-gray-300 font-semibold">
@@ -3117,6 +3117,7 @@ html_content = f'''<!DOCTYPE html>
         }}
 
         let activeTrackKey = '';
+        let inlineTracksProbedFor = '';
 
         function getActiveTrackKey(movie) {{
             const v = selectedVariantObj;
@@ -3138,14 +3139,21 @@ html_content = f'''<!DOCTYPE html>
             const epLabel = selectedEpisodeObj ? ` • ${{selectedEpisodeObj.label}}` : '';
             titleEl.innerText = `${{selectedMovie.title}}${{epLabel}} (${{qLabel}})`;
             activeTrackKey = getActiveTrackKey(selectedMovie);
+            inlineTracksProbedFor = '';
 
             // Reset track selectors cleanly before probing file streams
             const aSel = document.getElementById('inlineAudioSelect');
             const sSel = document.getElementById('inlineSubSelect');
             const st = document.getElementById('inlineTrackStatus');
-            if (aSel) aSel.innerHTML = '<option value="">Default Audio</option>';
-            if (sSel) sSel.innerHTML = '<option value="off">Off</option>';
-            if (st) st.innerText = 'Scanning file tracks...';
+            if (aSel) {{
+                aSel.innerHTML = '<option value="">Default Audio</option>';
+                aSel.onfocus = () => loadInlineMediaTracks(activeTrackKey);
+            }}
+            if (sSel) {{
+                sSel.innerHTML = '<option value="off">Off</option>';
+                sSel.onfocus = () => loadInlineMediaTracks(activeTrackKey);
+            }}
+            if (st) st.innerText = 'Fast streaming...';
             vid.querySelectorAll('track').forEach(t => t.remove());
 
             vid.src = rawSrc;
@@ -3163,6 +3171,13 @@ html_content = f'''<!DOCTYPE html>
                     if (st) st.innerText = `${{vid.audioTracks.length}} Native Audio`;
                 }}
             }};
+            // Defer track probing until AFTER playback starts smoothly so startup speed stays 100% max
+            const tKeyForClosure = activeTrackKey;
+            vid.onplaying = () => {{
+                vid.onplaying = null;
+                setTimeout(() => loadInlineMediaTracks(tKeyForClosure), 1200);
+            }};
+            setTimeout(() => loadInlineMediaTracks(tKeyForClosure), 4500);
             vid.ontimeupdate = () => {{
                 if (vid.currentTime > 5) {{
                     progMap[progKey] = Math.floor(vid.currentTime);
@@ -3172,11 +3187,12 @@ html_content = f'''<!DOCTYPE html>
             vid.play().catch(() => {{}});
             markCurrentEpisodeDone();
             recordContinueWatching(selectedMovie, {{ lastEp: epLabel, lastQ: qLabel }});
-            loadInlineMediaTracks(activeTrackKey);
             wrap.scrollIntoView({{ behavior: 'smooth', block: 'center' }});
         }}
 
         async function loadInlineMediaTracks(trackKey) {{
+            if (!trackKey || inlineTracksProbedFor === trackKey) return;
+            inlineTracksProbedFor = trackKey;
             const aSel = document.getElementById('inlineAudioSelect');
             const sSel = document.getElementById('inlineSubSelect');
             const st = document.getElementById('inlineTrackStatus');
@@ -3224,22 +3240,33 @@ html_content = f'''<!DOCTYPE html>
             showToast('Switching audio language...');
         }}
 
-        function switchInlineSubtitle(val) {{
+        async function switchInlineSubtitle(val) {{
             const vid = document.getElementById('inlineVideoEl');
             if (!vid) return;
             vid.querySelectorAll('track').forEach(t => t.remove());
             for (let i = 0; i < vid.textTracks.length; i++) vid.textTracks[i].mode = 'disabled';
             if (val === 'off') return;
             if (!activeTrackKey) return;
-            const tr = document.createElement('track');
-            tr.kind = 'subtitles';
-            tr.label = 'Subtitle ' + (Number(val) + 1);
-            tr.srclang = 'en';
-            tr.src = `${{botBaseUrl}}/api/subtitle/${{encodeURIComponent(activeTrackKey)}}?sub=${{encodeURIComponent(val)}}`;
-            tr.default = true;
-            vid.appendChild(tr);
-            setTimeout(() => {{ if (vid.textTracks[0]) vid.textTracks[0].mode = 'showing'; }}, 250);
-            showToast('Embedded subtitle enabled');
+            const subUrl = `${{botBaseUrl}}/api/subtitle/${{encodeURIComponent(activeTrackKey)}}?sub=${{encodeURIComponent(val)}}`;
+            try {{
+                showToast('Loading subtitle track...');
+                const res = await fetch(subUrl);
+                if (!res.ok) throw new Error('Subtitle unavailable');
+                const vttText = await res.text();
+                const blobUrl = URL.createObjectURL(new Blob([vttText], {{ type: 'text/vtt' }}));
+                const tr = document.createElement('track');
+                tr.kind = 'subtitles';
+                tr.label = 'Subtitle ' + (Number(val) + 1);
+                tr.srclang = 'en';
+                tr.src = blobUrl;
+                tr.dataset.subUrl = subUrl;
+                tr.default = true;
+                vid.appendChild(tr);
+                setTimeout(() => {{ if (vid.textTracks[0]) vid.textTracks[0].mode = 'showing'; }}, 150);
+                showToast('Embedded subtitle enabled');
+            }} catch (e) {{
+                showToast('Could not extract subtitle from stream; use + Load SRT/VTT.', true);
+            }}
         }}
 
         function loadInlineLocalSub(input) {{
