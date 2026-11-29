@@ -6,11 +6,11 @@
     <meta name="referrer" content="no-referrer">
     <title>CineVibe — Your World of Cinema | 4K Movies, K-Drama & Anime Discovery</title>
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#FFC928">
-    <meta name="description" content="CineVibe: Premier 4K UHD movie discovery, K-Dramas, Anime, and authorized high-speed streaming engine.">
+    <meta name="theme-color" content="#E50914">
+    <meta name="description" content="CineVibe Netflix Edition: Stream & Download 4K UHD Movies, Web Series, K-Dramas & Anime in Multi-Audio with Subtitles (144p to 4K).">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cinzel:wght@700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
@@ -20,17 +20,18 @@
                 extend: {
                     colors: {
                         brand: {
-                            black: '#080808',
-                            dark: '#121212',
+                            black: '#141414',
+                            dark: '#0B0B0B',
                             card: '#181818',
-                            gold: '#FFC928',
-                            goldDark: '#F5A623',
-                            muted: '#A0A0A0'
+                            gold: '#E50914',
+                            goldDark: '#B20710',
+                            muted: '#B3B3B3'
                         }
                     },
                     fontFamily: {
                         sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                        cinematic: ['"Cinzel"', 'serif']
+                        cinematic: ['"Bebas Neue"', '"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Bebas Neue"', 'sans-serif']
                     }
                 }
             }
@@ -39,15 +40,15 @@
 
     <style>
         :root {
-            --cv-bg: #080808;
-            --cv-accent: #FFC928;
+            --cv-bg: #141414;
+            --cv-accent: #E50914;
         }
         html {
             -webkit-overflow-scrolling: touch;
         }
-        body.theme-oled { --cv-bg: #000000; --cv-accent: #FFC928; }
+        body.theme-oled { --cv-bg: #000000; --cv-accent: #E50914; }
         body.theme-midnight { --cv-bg: #060b16; --cv-accent: #38BDF8; }
-        body.theme-crimson { --cv-bg: #100608; --cv-accent: #FB7185; }
+        body.theme-gold { --cv-bg: #080808; --cv-accent: #FFC928; }
         body {
             background-color: var(--cv-bg);
             color: #FFFFFF;
@@ -63,20 +64,37 @@
         }
         /* Lightweight opaque fallback by default (zero GPU blur cost on mobile/low-end) */
         .glass-panel {
-            background: rgba(16, 16, 20, 0.94);
+            background: rgba(20, 20, 20, 0.96);
         }
         @media (min-width: 1024px) {
             .glass-panel {
-                background: rgba(18, 18, 22, 0.84);
+                background: rgba(20, 20, 20, 0.88);
                 backdrop-filter: blur(8px);
                 -webkit-backdrop-filter: blur(8px);
             }
         }
         .card-surface {
-            background-color: #131317;
+            background-color: #181818;
         }
         .gold-glow {
-            box-shadow: 0 0 18px rgba(255, 201, 40, 0.22);
+            box-shadow: 0 4px 20px rgba(229, 9, 20, 0.35);
+        }
+        .netflix-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            color: #E50914;
+            letter-spacing: 0.08em;
+            text-shadow: 0 2px 10px rgba(229, 9, 20, 0.25);
+        }
+        .top10-rank-svg {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 135px;
+            font-weight: 900;
+            fill: #141414;
+            stroke: #595959;
+            stroke-width: 4px;
+            paint-order: stroke;
+            line-height: 1;
+            user-select: none;
         }
         .shelf-row {
             content-visibility: auto;
@@ -96,8 +114,8 @@
         }
         @media (hover: hover) and (pointer: fine) {
             .movie-card:hover {
-                transform: translateY(-4px);
-                border-color: rgba(255, 201, 40, 0.45);
+                transform: translateY(-4px) scale(1.02);
+                border-color: rgba(229, 9, 20, 0.55);
             }
         }
         body.lite-mode *, body.lite-mode *::before, body.lite-mode *::after {
@@ -107,7 +125,7 @@
             -webkit-backdrop-filter: none !important;
         }
         body.lite-mode .glass-panel {
-            background: #121215 !important;
+            background: #141414 !important;
         }
         body.lite-mode .gold-glow {
             box-shadow: none !important;
@@ -120,99 +138,97 @@
     <div id="toast" class="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-[70] transform translate-y-24 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-3 px-5 py-3 rounded-xl glass-panel border border-brand-gold/30 shadow-2xl max-w-sm">
         <i id="toastIcon" class="fa-solid fa-circle-check text-brand-gold text-lg shrink-0"></i>
         <span id="toastMsg" class="text-xs sm:text-sm font-medium text-white flex-1">Action successful</span>
-        <button id="toastUndoBtn" onclick="runToastUndo()" class="hidden px-2 py-0.5 rounded bg-brand-gold text-black text-[11px] font-extrabold shrink-0">Undo</button>
+        <button id="toastUndoBtn" onclick="runToastUndo()" class="hidden px-2 py-0.5 rounded bg-brand-gold text-white text-[11px] font-extrabold shrink-0">Undo</button>
     </div>
 
     <!-- Floating Scroll To Top -->
     <button id="scrollTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top"
-            class="hidden fixed bottom-20 lg:bottom-6 left-4 sm:left-6 z-40 w-10 h-10 rounded-full bg-brand-gold text-black shadow-xl hover:scale-110 transition flex items-center justify-center font-bold">
+            class="hidden fixed bottom-20 lg:bottom-6 left-4 sm:left-6 z-40 w-10 h-10 rounded-full bg-brand-gold text-white shadow-xl hover:scale-110 transition flex items-center justify-center font-bold">
         <i class="fa-solid fa-arrow-up text-sm"></i>
     </button>
 
     <!-- ========================================== -->
-    <!-- SECTION 1: CINEVIBE CINEMATIC LANDING PAGE -->
+    <!-- SECTION 1: NETFLIX-STYLE CINEVIBE LANDING  -->
     <!-- ========================================== -->
-    <div id="landingPage" class="relative min-h-screen flex flex-col justify-between overflow-hidden bg-brand-black transition-opacity duration-700">
-        <div class="absolute inset-0 bg-cover bg-center opacity-30 scale-105 transition-transform duration-1000 ease-out" 
+    <div id="landingPage" class="relative min-h-screen flex flex-col justify-between overflow-hidden bg-black">
+        <div class="absolute inset-0 bg-cover bg-center opacity-40" 
              style="background-image: url('https://images.weserv.nl/?url=image.tmdb.org/t/p/original/nb3xI8XI3w4pMVZ38VijbsyBqP4.jpg');">
         </div>
-        <div class="absolute inset-0 bg-gradient-to-t from-brand-black via-brand-black/80 to-transparent"></div>
-        <div class="absolute inset-0 bg-gradient-to-br from-brand-gold/10 via-transparent to-transparent"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#141414] via-black/75 to-black/85"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-transparent to-[#141414]"></div>
 
         <!-- Landing Navigation -->
-        <header class="relative z-10 max-w-7xl mx-auto w-full px-6 py-6 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-goldDark to-brand-gold flex items-center justify-center shadow-lg shadow-brand-gold/20">
-                    <i class="fa-solid fa-film text-brand-black text-lg"></i>
-                </div>
-                <div>
-                    <span class="font-cinematic text-2xl font-bold tracking-wider text-white">CINE<span class="text-brand-gold">VIBE</span></span>
-                    <span class="block text-[10px] tracking-widest text-brand-muted uppercase">Your World of Cinema</span>
-                </div>
+        <header class="relative z-10 max-w-7xl mx-auto w-full px-6 py-5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="enterMainPlatform()">
+                <div class="w-8 h-8 rounded bg-[#E50914] flex items-center justify-center font-display text-2xl font-black text-white shadow-lg">N</div>
+                <span class="netflix-logo text-3xl sm:text-4xl font-black">CINEVIBE</span>
             </div>
-            <div class="flex items-center gap-4">
-                <button onclick="enterMainPlatform()" class="text-sm font-semibold text-brand-muted hover:text-white transition">Explore Library</button>
-                <button onclick="enterMainPlatform()" class="px-5 py-2 rounded-full bg-brand-gold text-brand-black font-bold text-xs hover:bg-brand-goldDark transition gold-glow flex items-center gap-2">
-                    <span>ENTER CINEVIBE</span>
-                    <i class="fa-solid fa-arrow-right text-[11px]"></i>
+            <div class="flex items-center gap-3">
+                <button onclick="openModal('requestModal')" class="hidden sm:inline-block px-3 py-1.5 rounded bg-black/60 border border-white/25 text-xs font-bold text-white hover:bg-white/10 transition">Request Movie</button>
+                <button onclick="enterMainPlatform()" class="px-5 py-2 rounded bg-[#E50914] hover:bg-[#F40612] text-white font-bold text-xs sm:text-sm transition flex items-center gap-2">
+                    <span>Start Watching</span>
+                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
                 </button>
             </div>
         </header>
 
         <!-- Landing Hero Centerpiece -->
-        <main class="relative z-10 max-w-4xl mx-auto text-center px-6 py-12 flex flex-col items-center">
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-brand-gold mb-6 backdrop-blur-md">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>High-Speed Multi-Socket Turbo Active</span>
+        <main class="relative z-10 max-w-3xl mx-auto text-center px-6 py-10 flex flex-col items-center">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded bg-[#E50914]/15 border border-[#E50914]/40 text-xs text-white font-semibold mb-5">
+                <span class="px-1.5 py-0.5 rounded bg-[#E50914] text-white font-black text-[10px]">N</span>
+                <span>10,000+ Movies & Series • Audio + Subtitles • 144p–4K</span>
             </div>
             
-            <h1 class="font-cinematic text-4xl sm:text-6xl md:text-7xl font-bold text-white tracking-tight leading-tight">
-                YOUR WORLD <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-gold via-amber-200 to-brand-goldDark">OF CINEMA.</span>
+            <h1 class="text-3xl sm:text-5xl md:text-6xl font-black text-white tracking-tight leading-tight">
+                Unlimited movies, TV shows, anime and more.
             </h1>
             
-            <p class="mt-6 text-sm sm:text-lg text-brand-muted max-w-2xl font-normal leading-relaxed">
-                Discover high-definition 4K UHD movies, trending K-Dramas, and action-packed anime with multi-socket turbo downloads powered by our cloud streaming engine.
+            <p class="mt-4 text-base sm:text-xl text-gray-200 font-semibold">
+                Watch anywhere. Switch audio languages & subtitles live. Free forever.
+            </p>
+            <p class="mt-2 text-xs sm:text-sm text-brand-muted max-w-xl">
+                Stream instantly in 144p Data Saver to 4K HDR UHD or download episode-by-episode via our multi-socket cloud streamer.
             </p>
 
-            <div class="mt-8 flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
-                <button onclick="enterMainPlatform()" class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-gradient-to-r from-brand-gold to-brand-goldDark text-brand-black font-extrabold text-sm hover:scale-105 transition transform shadow-xl shadow-brand-gold/20 flex items-center justify-center gap-3">
-                    <span>EXPLORE CINEVIBE</span>
-                    <i class="fa-solid fa-play text-xs"></i>
+            <div class="mt-7 flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
+                <button onclick="enterMainPlatform()" class="w-full sm:w-auto px-8 py-4 rounded bg-[#E50914] hover:bg-[#F40612] text-white font-extrabold text-base sm:text-lg transition shadow-xl flex items-center justify-center gap-2.5">
+                    <span>Get Started</span>
+                    <i class="fa-solid fa-chevron-right text-sm"></i>
                 </button>
-                <button onclick="openModal('aiModal')" class="w-full sm:w-auto px-6 py-3.5 rounded-full glass-panel border border-white/10 text-white font-semibold text-sm hover:bg-white/10 transition flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-wand-magic-sparkles text-brand-gold"></i>
-                    <span>CineVibe AI Assistant</span>
+                <button onclick="openModal('aiModal')" class="w-full sm:w-auto px-6 py-4 rounded bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-[#E50914]"></i>
+                    <span>Ask CineVibe AI</span>
                 </button>
             </div>
 
-            <!-- Features Highlights -->
-            <div class="pt-8 grid grid-cols-2 md:grid-cols-4 gap-4 text-left w-full">
-                <div class="p-4 rounded-xl glass-panel border border-white/5">
-                    <i class="fa-solid fa-bolt text-brand-gold text-base mb-2"></i>
-                    <h4 class="text-xs font-bold text-white">Multi-Socket Turbo</h4>
-                    <p class="text-[11px] text-brand-muted mt-1">High-speed media session pool.</p>
+            <!-- Netflix-Style 4 Gradient Cards -->
+            <div class="pt-10 grid grid-cols-2 md:grid-cols-4 gap-3.5 text-left w-full">
+                <div class="p-4 rounded-xl border border-white/10" style="background:linear-gradient(149deg,#192247 0%,#210e17 96.86%)">
+                    <i class="fa-solid fa-tv text-[#E50914] text-lg mb-2"></i>
+                    <h4 class="text-xs font-bold text-white">Netflix Experience</h4>
+                    <p class="text-[11px] text-gray-300 mt-1">Top 10 India, Continue Watching & smooth rows.</p>
                 </div>
-                <div class="p-4 rounded-xl glass-panel border border-white/5">
-                    <i class="fa-solid fa-robot text-brand-gold text-base mb-2"></i>
-                    <h4 class="text-xs font-bold text-white">Gemini AI Search</h4>
-                    <p class="text-[11px] text-brand-muted mt-1">Natural language smart recommendations.</p>
+                <div class="p-4 rounded-xl border border-white/10" style="background:linear-gradient(149deg,#192247 0%,#210e17 96.86%)">
+                    <i class="fa-solid fa-language text-[#E50914] text-lg mb-2"></i>
+                    <h4 class="text-xs font-bold text-white">Audio + Subtitles</h4>
+                    <p class="text-[11px] text-gray-300 mt-1">Switch Hindi/English tracks & CC subtitles in-player.</p>
                 </div>
-                <div class="p-4 rounded-xl glass-panel border border-white/5">
-                    <i class="fa-solid fa-calendar text-brand-gold text-base mb-2"></i>
-                    <h4 class="text-xs font-bold text-white">Release Calendar</h4>
-                    <p class="text-[11px] text-brand-muted mt-1">Browse releases by year & month.</p>
+                <div class="p-4 rounded-xl border border-white/10" style="background:linear-gradient(149deg,#192247 0%,#210e17 96.86%)">
+                    <i class="fa-solid fa-download text-[#E50914] text-lg mb-2"></i>
+                    <h4 class="text-xs font-bold text-white">144p to 4K Download</h4>
+                    <p class="text-[11px] text-gray-300 mt-1">Save data with 144p–720p or grab BluRay 4K.</p>
                 </div>
-                <div class="p-4 rounded-xl glass-panel border border-white/5">
-                    <i class="fa-solid fa-tv text-brand-gold text-base mb-2"></i>
-                    <h4 class="text-xs font-bold text-white">True 4K UHD</h4>
-                    <p class="text-[11px] text-brand-muted mt-1">HDR10, Dolby Atmos & multi-audio.</p>
+                <div class="p-4 rounded-xl border border-white/10" style="background:linear-gradient(149deg,#192247 0%,#210e17 96.86%)">
+                    <i class="fa-brands fa-telegram text-[#E50914] text-lg mb-2"></i>
+                    <h4 class="text-xs font-bold text-white">Tele + Web Synced</h4>
+                    <p class="text-[11px] text-gray-300 mt-1">Episode-wise web series synced live 24/7.</p>
                 </div>
             </div>
         </main>
 
         <!-- Landing Footer -->
-        <footer class="relative z-10 max-w-7xl mx-auto w-full px-6 py-4 flex flex-col sm:flex-row items-center justify-between text-xs text-brand-muted border-t border-white/5 gap-2">
-            <span>&copy; 2026 CineVibe Ecosystem. All rights reserved.</span>
+        <footer class="relative z-10 max-w-7xl mx-auto w-full px-6 py-4 flex flex-col sm:flex-row items-center justify-between text-xs text-brand-muted border-t border-white/10 gap-2">
+            <span>&copy; 2026 CineVibe. Netflix-Inspired Cinema Platform.</span>
             <div class="flex items-center gap-4">
                 <a href="javascript:void(0)" onclick="openModal('legalModal')" class="hover:text-white transition">Rights & Verification</a>
                 <a href="javascript:void(0)" onclick="openModal('dmcaModal')" class="hover:text-white transition">DMCA Compliance</a>
@@ -221,86 +237,82 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- SECTION 2: MAIN CINEVIBE STREAMING PLATFORM -->
+    <!-- SECTION 2: MAIN CINEVIBE NETFLIX PLATFORM  -->
     <!-- ========================================== -->
-    <div id="mainPlatform" class="hidden min-h-screen flex flex-col bg-brand-black">
+    <div id="mainPlatform" class="hidden min-h-screen flex flex-col bg-[#141414]">
         
         <!-- Announcement & Quick Status Ticker -->
-        <div id="announcementBar" class="bg-gradient-to-r from-amber-500/15 via-brand-gold/10 to-amber-500/15 border-b border-brand-gold/20 px-4 py-1.5 text-[11px] flex items-center justify-between gap-2">
+        <div id="announcementBar" class="bg-gradient-to-r from-[#E50914]/15 via-[#181818] to-[#E50914]/15 border-b border-white/10 px-4 py-1.5 text-[11px] flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 overflow-x-auto no-scrollbar whitespace-nowrap">
-                <span class="px-1.5 py-0.5 rounded bg-brand-gold text-black font-black text-[9px] uppercase">LIVE</span>
-                <span id="liveStatsBanner" class="text-gray-200 font-medium">10,072+ Grouped Titles • 86,164+ Cloud Files • Episode-Wise Web Series • 144p–4K Streams</span>
-                <span id="networkHintBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-500/20 text-brand-gold font-bold cursor-pointer" onclick="toggleDataSaverMode()"></span>
+                <span class="px-1.5 py-0.5 rounded bg-[#E50914] text-white font-black text-[9px] uppercase">LIVE</span>
+                <span id="liveStatsBanner" class="text-gray-200 font-medium">10,072+ Grouped Titles • 86,164+ Cloud Files • Multi-Audio + CC Subtitles • 144p–4K</span>
+                <span id="networkHintBadge" class="hidden px-2 py-0.5 rounded-full bg-[#E50914]/20 text-white font-bold cursor-pointer" onclick="toggleDataSaverMode()"></span>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-                <button id="pwaInstallBtn" onclick="triggerPwaInstall()" class="hidden px-2 py-0.5 rounded bg-brand-gold text-black font-bold text-[10px]">Install App</button>
-                <button onclick="openModal('helpModal')" class="text-brand-gold hover:underline hidden sm:inline">Download Guide</button>
+                <button id="pwaInstallBtn" onclick="triggerPwaInstall()" class="hidden px-2 py-0.5 rounded bg-[#E50914] text-white font-bold text-[10px]">Install App</button>
+                <button onclick="openModal('helpModal')" class="text-gray-300 hover:text-white hidden sm:inline">Help</button>
                 <button onclick="document.getElementById('announcementBar').classList.add('hidden')" class="text-brand-muted hover:text-white"><i class="fa-solid fa-xmark"></i></button>
             </div>
         </div>
 
-        <!-- Top Sticky Header -->
-        <header class="sticky top-0 z-40 glass-panel border-b border-white/5 px-4 sm:px-8 py-3 transition">
+        <!-- Top Sticky Netflix Header -->
+        <header class="sticky top-0 z-40 glass-panel border-b border-white/5 px-4 sm:px-8 py-2.5 transition">
             <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
                 
-                <!-- Logo & Brand -->
-                <div class="flex items-center gap-2.5 cursor-pointer shrink-0" onclick="enterLandingPage()">
-                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-goldDark to-brand-gold flex items-center justify-center shadow-md shadow-brand-gold/20">
-                        <i class="fa-solid fa-film text-brand-black text-sm"></i>
-                    </div>
-                    <div>
-                        <span class="font-cinematic text-xl font-bold tracking-wider text-white">CINE<span class="text-brand-gold">VIBE</span></span>
-                        <span class="hidden sm:block text-[9px] tracking-widest text-brand-muted uppercase">Your World of Cinema</span>
-                    </div>
+                <!-- Netflix Brand Wordmark -->
+                <div class="flex items-center gap-2 cursor-pointer shrink-0" onclick="enterLandingPage()">
+                    <div class="w-8 h-8 rounded bg-[#E50914] flex items-center justify-center font-display text-xl font-black text-white shadow">N</div>
+                    <span class="netflix-logo text-2xl sm:text-3xl font-black tracking-wider">CINEVIBE</span>
                 </div>
 
-                <!-- Main Navigation Tabs -->
-                <nav class="hidden xl:flex items-center gap-1 text-xs font-semibold text-brand-muted">
-                    <button onclick="setCategory('')" class="px-2.5 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition nav-link active-nav text-brand-gold" data-cat="">Home</button>
-                    <button onclick="setCategory('movies')" class="px-2.5 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition nav-link" data-cat="movies">Movies</button>
-                    <button onclick="setCategory('series')" class="px-2.5 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition nav-link" data-cat="series">Web Series</button>
-                    <button onclick="setCategory('anime')" class="px-2.5 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition nav-link" data-cat="anime">Anime</button>
-                    <button onclick="setCategory('kdrama')" class="px-2.5 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition nav-link" data-cat="kdrama">K-Drama</button>
-                    <button onclick="setCategory('bollywood')" class="px-2.5 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition nav-link" data-cat="bollywood">Bollywood</button>
-                    <button onclick="setCategory('hollywood')" class="px-2.5 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition nav-link" data-cat="hollywood">Hollywood</button>
-                    <button onclick="setCategory('south')" class="px-2.5 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition nav-link" data-cat="south">South</button>
-                    <button onclick="setCategory('4k')" class="px-2.5 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition nav-link" data-cat="4k">4K UHD</button>
+                <!-- Main Navigation Tabs (Netflix Style) -->
+                <nav class="hidden xl:flex items-center gap-1.5 text-[13px] font-medium text-[#E5E5E5]">
+                    <button onclick="setCategory('')" class="px-2.5 py-1.5 rounded hover:text-white transition nav-link active-nav text-white font-bold" data-cat="">Home</button>
+                    <button onclick="setCategory('series')" class="px-2.5 py-1.5 rounded hover:text-white transition nav-link" data-cat="series">TV Shows</button>
+                    <button onclick="setCategory('movies')" class="px-2.5 py-1.5 rounded hover:text-white transition nav-link" data-cat="movies">Movies</button>
+                    <button onclick="setCategory('anime')" class="px-2.5 py-1.5 rounded hover:text-white transition nav-link" data-cat="anime">Anime</button>
+                    <button onclick="setCategory('kdrama')" class="px-2.5 py-1.5 rounded hover:text-white transition nav-link" data-cat="kdrama">K-Drama</button>
+                    <button onclick="setCategory('bollywood')" class="px-2.5 py-1.5 rounded hover:text-white transition nav-link" data-cat="bollywood">Bollywood</button>
+                    <button onclick="setCategory('hollywood')" class="px-2.5 py-1.5 rounded hover:text-white transition nav-link" data-cat="hollywood">Hollywood</button>
+                    <button onclick="setCategory('south')" class="px-2.5 py-1.5 rounded hover:text-white transition nav-link" data-cat="south">South</button>
+                    <button onclick="setCategory('4k')" class="px-2.5 py-1.5 rounded hover:text-white transition nav-link" data-cat="4k">4K UHD</button>
                 </nav>
 
                 <!-- Actions -->
-                <div class="flex items-center gap-1.5 sm:gap-2">
-                    <button onclick="checkStreamerHealth(true)" id="headerPingBtn" class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-[11px] font-semibold text-emerald-400 border border-emerald-500/20 transition" title="Live Streamer Status">
-                        <span id="headerPingDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <div class="flex items-center gap-1.5 sm:gap-2.5">
+                    <button onclick="checkStreamerHealth(true)" id="headerPingBtn" class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded bg-white/5 hover:bg-white/10 text-[11px] font-semibold text-emerald-400 border border-white/10 transition" title="Live Streamer Status">
+                        <span id="headerPingDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                         <span id="headerPingText">Server</span>
                     </button>
 
-                    <button onclick="surpriseMe()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-brand-gold hover:text-black text-white text-xs font-semibold transition" title="Random Movie/Series (R)">
-                        <i class="fa-solid fa-dice text-brand-gold text-xs"></i>
-                        <span class="hidden sm:inline">Lucky</span>
+                    <button onclick="surpriseMe()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-white/5 hover:bg-[#E50914] text-white text-xs font-semibold transition" title="Play Something Random (R)">
+                        <i class="fa-solid fa-shuffle text-xs"></i>
+                        <span class="hidden sm:inline">Surprise</span>
                     </button>
 
-                    <button onclick="openLibraryHub('watchlist')" class="relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-white text-xs font-semibold transition" title="My Watchlist & History (W)">
-                        <i class="fa-solid fa-heart text-rose-400 text-xs"></i>
-                        <span class="hidden sm:inline">My Hub</span>
-                        <span id="watchlistBadge" class="px-1.5 py-0.2 rounded-full bg-brand-gold text-black text-[10px] font-extrabold">0</span>
+                    <button onclick="openLibraryHub('watchlist')" class="relative flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-white/5 hover:bg-white/15 text-white text-xs font-semibold transition" title="My List & History (W)">
+                        <i class="fa-solid fa-bookmark text-[#E50914] text-xs"></i>
+                        <span class="hidden sm:inline">My List</span>
+                        <span id="watchlistBadge" class="px-1.5 py-0.2 rounded bg-[#E50914] text-white text-[10px] font-extrabold">0</span>
                     </button>
 
-                    <button onclick="openModal('requestModal')" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-white text-xs font-semibold transition" title="Request Missing Movie/Series">
-                        <i class="fa-solid fa-paper-plane text-brand-gold text-xs"></i>
+                    <button onclick="openModal('requestModal')" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-white/5 hover:bg-white/15 text-white text-xs font-semibold transition" title="Request Missing Movie/Series">
+                        <i class="fa-regular fa-bell text-white text-xs"></i>
                         <span class="hidden md:inline">Request</span>
                     </button>
 
-                    <button onclick="openModal('aiModal')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-white text-xs font-semibold transition" title="Ask CineVibe AI">
-                        <i class="fa-solid fa-wand-magic-sparkles text-brand-gold text-xs"></i>
+                    <button onclick="openModal('aiModal')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-white/5 hover:bg-white/15 text-white text-xs font-semibold transition" title="Ask CineVibe AI">
+                        <i class="fa-solid fa-wand-magic-sparkles text-[#E50914] text-xs"></i>
                         <span class="hidden sm:inline">AI</span>
                     </button>
 
-                    <button onclick="cycleTheme()" class="p-2 rounded-full hover:bg-white/10 text-brand-gold transition" title="Switch Theme">
+                    <button onclick="cycleTheme()" class="p-2 rounded hover:bg-white/10 text-gray-300 hover:text-white transition" title="Switch Theme (T)">
                         <i class="fa-solid fa-palette text-sm"></i>
                     </button>
                     
-                    <button onclick="openModal('settingsModal')" class="p-2 rounded-full hover:bg-white/10 text-brand-muted hover:text-white transition" title="Stream & Engine Settings">
-                        <i class="fa-solid fa-gear text-sm"></i>
+                    <!-- Classic Netflix Red Smiley Profile Square -->
+                    <button onclick="openModal('settingsModal')" class="w-8 h-8 rounded bg-[#E50914] hover:brightness-110 text-white flex items-center justify-center font-bold text-xs shadow transition" title="Profile & Streamer Settings">
+                        <i class="fa-regular fa-face-smile text-sm"></i>
                     </button>
                 </div>
             </div>
@@ -320,7 +332,7 @@
                            class="w-full pl-11 pr-28 py-3.5 rounded-2xl bg-brand-card border border-white/10 text-sm text-white placeholder-brand-muted focus:outline-none focus:border-brand-gold focus:ring-1 focus:ring-brand-gold transition shadow-inner">
                     <div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
                         <button onclick="clearSearch()" id="clearSearchBtn" class="hidden px-2 py-1 text-xs text-brand-muted hover:text-white">Clear</button>
-                        <button onclick="startVoiceSearch()" id="voiceSearchBtn" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-brand-gold hover:text-black text-brand-gold transition flex items-center justify-center" title="Voice Search (Hindi / English)">
+                        <button onclick="startVoiceSearch()" id="voiceSearchBtn" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-brand-gold hover:text-white text-brand-gold transition flex items-center justify-center" title="Voice Search (Hindi / English)">
                             <i class="fa-solid fa-microphone text-xs"></i>
                         </button>
                         <button onclick="openModal('shortcutsModal')" class="hidden sm:flex w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 text-brand-muted hover:text-white transition items-center justify-center text-xs font-mono" title="Keyboard Shortcuts (?)">?</button>
@@ -333,19 +345,19 @@
                 <!-- Trending & Recent Search Chips -->
                 <div id="searchQuickChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]">
                     <span class="text-brand-muted shrink-0 font-semibold">Trending:</span>
-                    <button onclick="quickSearch('Pushpa')" class="px-2.5 py-0.5 rounded-full bg-white/5 hover:bg-brand-gold hover:text-black text-gray-300 shrink-0 transition">🔥 Pushpa</button>
-                    <button onclick="quickSearch('Mirzapur')" class="px-2.5 py-0.5 rounded-full bg-white/5 hover:bg-brand-gold hover:text-black text-gray-300 shrink-0 transition">📺 Mirzapur</button>
-                    <button onclick="quickSearch('Queen of Tears')" class="px-2.5 py-0.5 rounded-full bg-white/5 hover:bg-brand-gold hover:text-black text-gray-300 shrink-0 transition">👑 Queen of Tears</button>
-                    <button onclick="quickSearch('Solo Leveling')" class="px-2.5 py-0.5 rounded-full bg-white/5 hover:bg-brand-gold hover:text-black text-gray-300 shrink-0 transition">⚔️ Solo Leveling</button>
-                    <button onclick="quickSearch('Stranger Things')" class="px-2.5 py-0.5 rounded-full bg-white/5 hover:bg-brand-gold hover:text-black text-gray-300 shrink-0 transition">👾 Stranger Things</button>
-                    <button onclick="quickSearch('Oppenheimer')" class="px-2.5 py-0.5 rounded-full bg-white/5 hover:bg-brand-gold hover:text-black text-gray-300 shrink-0 transition">💣 Oppenheimer</button>
+                    <button onclick="quickSearch('Pushpa')" class="px-2.5 py-0.5 rounded-full bg-white/5 hover:bg-brand-gold hover:text-white text-gray-300 shrink-0 transition">🔥 Pushpa</button>
+                    <button onclick="quickSearch('Mirzapur')" class="px-2.5 py-0.5 rounded-full bg-white/5 hover:bg-brand-gold hover:text-white text-gray-300 shrink-0 transition">📺 Mirzapur</button>
+                    <button onclick="quickSearch('Queen of Tears')" class="px-2.5 py-0.5 rounded-full bg-white/5 hover:bg-brand-gold hover:text-white text-gray-300 shrink-0 transition">👑 Queen of Tears</button>
+                    <button onclick="quickSearch('Solo Leveling')" class="px-2.5 py-0.5 rounded-full bg-white/5 hover:bg-brand-gold hover:text-white text-gray-300 shrink-0 transition">⚔️ Solo Leveling</button>
+                    <button onclick="quickSearch('Stranger Things')" class="px-2.5 py-0.5 rounded-full bg-white/5 hover:bg-brand-gold hover:text-white text-gray-300 shrink-0 transition">👾 Stranger Things</button>
+                    <button onclick="quickSearch('Oppenheimer')" class="px-2.5 py-0.5 rounded-full bg-white/5 hover:bg-brand-gold hover:text-white text-gray-300 shrink-0 transition">💣 Oppenheimer</button>
                     <span id="recentSearchesInline" class="flex items-center gap-1.5"></span>
                 </div>
 
                 <!-- Quick Category Pills -->
                 <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 text-xs">
                     <span class="text-brand-muted font-medium shrink-0">Category:</span>
-                    <button onclick="setCategory('')" data-cat="" class="pill-btn px-3 py-1.5 rounded-full bg-brand-gold text-brand-black font-bold shrink-0 transition">All Titles</button>
+                    <button onclick="setCategory('')" data-cat="" class="pill-btn px-3 py-1.5 rounded-full bg-brand-gold text-white font-bold shrink-0 transition">All Titles</button>
                     <button onclick="setCategory('movies')" data-cat="movies" class="pill-btn px-3 py-1.5 rounded-full bg-brand-card hover:bg-white/10 text-white shrink-0 transition">🎬 All Movies</button>
                     <button onclick="setCategory('series')" data-cat="series" class="pill-btn px-3 py-1.5 rounded-full bg-brand-card hover:bg-white/10 text-white shrink-0 transition">📺 Web Series</button>
                     <button onclick="setCategory('anime')" data-cat="anime" class="pill-btn px-3 py-1.5 rounded-full bg-brand-card hover:bg-white/10 text-white shrink-0 transition">⚔️ Anime</button>
@@ -354,14 +366,14 @@
                     <button onclick="setCategory('hollywood')" data-cat="hollywood" class="pill-btn px-3 py-1.5 rounded-full bg-brand-card hover:bg-white/10 text-white shrink-0 transition">🌎 Hollywood</button>
                     <button onclick="setCategory('south')" data-cat="south" class="pill-btn px-3 py-1.5 rounded-full bg-brand-card hover:bg-white/10 text-white shrink-0 transition">🌴 South Indian</button>
                     <button onclick="setCategory('4k')" data-cat="4k" class="pill-btn px-3 py-1.5 rounded-full bg-brand-card hover:bg-white/10 text-white shrink-0 transition">💎 4K UHD</button>
-                    <button onclick="toggleAdvancedFilters()" id="advFilterToggleBtn" class="px-3 py-1.5 rounded-full bg-white/10 text-brand-gold border border-brand-gold/30 hover:bg-brand-gold hover:text-black font-bold shrink-0 transition">🎛️ All Filters</button>
-                    <button onclick="toggleCalendarSection()" class="px-3 py-1.5 rounded-full bg-amber-500/20 text-brand-gold border border-brand-gold/30 hover:bg-brand-gold hover:text-black font-bold shrink-0 transition">📅 Year & Month</button>
+                    <button onclick="toggleAdvancedFilters()" id="advFilterToggleBtn" class="px-3 py-1.5 rounded-full bg-white/10 text-brand-gold border border-brand-gold/30 hover:bg-brand-gold hover:text-white font-bold shrink-0 transition">🎛️ All Filters</button>
+                    <button onclick="toggleCalendarSection()" class="px-3 py-1.5 rounded-full bg-[#E50914]/15 text-white border border-brand-gold/30 hover:bg-brand-gold hover:text-white font-bold shrink-0 transition">📅 Year & Month</button>
                 </div>
 
                 <!-- Resolution / Quality Filter Bar -->
                 <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 text-[11px]">
                     <span class="text-brand-muted font-medium shrink-0">Quality:</span>
-                    <button onclick="filterByQuality('')" data-q="" class="qual-pill px-2.5 py-1 rounded-lg bg-brand-gold text-black font-bold shrink-0 transition">All</button>
+                    <button onclick="filterByQuality('')" data-q="" class="qual-pill px-2.5 py-1 rounded-lg bg-brand-gold text-white font-bold shrink-0 transition">All</button>
                     <button onclick="filterByQuality('4K')" data-q="4K" class="qual-pill px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white font-semibold shrink-0 transition">4K UHD</button>
                     <button onclick="filterByQuality('1440p')" data-q="1440p" class="qual-pill px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white font-semibold shrink-0 transition">1440p (2K)</button>
                     <button onclick="filterByQuality('1080p')" data-q="1080p" class="qual-pill px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white font-semibold shrink-0 transition">1080p FHD</button>
@@ -494,12 +506,12 @@
 
                     <div id="yearPillsContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 text-xs">
                         <span class="text-brand-muted font-semibold shrink-0 text-[11px]">Year:</span>
-                        <button onclick="filterByYear(null)" id="yearPillAll" class="px-2.5 py-1 rounded-lg bg-brand-gold text-black font-bold shrink-0 year-pill">All Years</button>
+                        <button onclick="filterByYear(null)" id="yearPillAll" class="px-2.5 py-1 rounded-lg bg-brand-gold text-white font-bold shrink-0 year-pill">All Years</button>
                     </div>
 
                     <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 text-[11px]">
                         <span class="text-brand-muted font-semibold shrink-0">Month:</span>
-                        <button onclick="filterByMonth(null)" id="moPillAll" class="px-2 py-0.5 rounded bg-brand-gold text-black font-bold shrink-0 month-pill">All</button>
+                        <button onclick="filterByMonth(null)" id="moPillAll" class="px-2 py-0.5 rounded bg-brand-gold text-white font-bold shrink-0 month-pill">All</button>
                         <button onclick="filterByMonth(1)" id="moPill1" class="px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 text-white shrink-0 month-pill">Jan</button>
                         <button onclick="filterByMonth(2)" id="moPill2" class="px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 text-white shrink-0 month-pill">Feb</button>
                         <button onclick="filterByMonth(3)" id="moPill3" class="px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 text-white shrink-0 month-pill">Mar</button>
@@ -516,42 +528,52 @@
                 </div>
             </div>
 
-            <!-- TRENDING POSTER SLIDER / CAROUSEL -->
-            <div id="heroSliderSection" class="relative rounded-3xl overflow-hidden h-[340px] sm:h-[420px] bg-brand-card border border-white/5 shadow-2xl">
+            <!-- NETFLIX BILLBOARD HERO SLIDER -->
+            <div id="heroSliderSection" class="relative rounded-2xl overflow-hidden h-[380px] sm:h-[490px] bg-[#181818] border border-white/10 shadow-2xl">
                 <div id="sliderBackground" class="absolute inset-0 bg-cover bg-center transition-opacity duration-500 brightness-75"></div>
-                <div class="absolute inset-0 bg-gradient-to-t from-brand-black via-brand-black/40 to-transparent"></div>
-                <div class="absolute inset-0 bg-gradient-to-r from-brand-black via-brand-black/60 to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-[#141414] via-[#141414]/45 to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-r from-[#141414] via-[#141414]/65 to-transparent"></div>
                 
                 <div class="relative z-10 h-full p-6 sm:p-12 flex flex-col justify-end max-w-2xl space-y-3">
                     <div class="flex items-center gap-2">
-                        <span id="sliderBadge" class="px-2.5 py-0.5 rounded bg-brand-gold text-brand-black text-[10px] font-black uppercase tracking-wider">TRENDING NOW</span>
-                        <span id="sliderQuality" class="px-2 py-0.5 rounded bg-white/10 text-white text-[10px] font-bold">4K UHD</span>
-                        <span id="sliderRating" class="text-xs text-brand-gold font-bold flex items-center gap-1">
-                            <i class="fa-solid fa-star text-[10px]"></i> <span id="sliderRatingVal">8.9</span>
+                        <span class="w-5 h-5 rounded bg-[#E50914] text-white font-display text-sm font-black flex items-center justify-center">N</span>
+                        <span id="sliderBadge" class="text-[11px] font-black uppercase tracking-[0.22em] text-gray-200">TRENDING SERIES & FILMS</span>
+                        <span id="sliderQuality" class="px-1.5 py-0.5 rounded border border-white/30 bg-black/50 text-white text-[10px] font-bold">4K</span>
+                        <span id="sliderRating" class="text-xs text-emerald-400 font-bold flex items-center gap-1">
+                            <span>98% Match</span> • <i class="fa-solid fa-star text-[10px] text-amber-400"></i> <span id="sliderRatingVal">8.9</span>
                         </span>
                     </div>
                     
-                    <h2 id="sliderTitle" class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">Oppenheimer</h2>
+                    <h2 id="sliderTitle" class="font-display text-4xl sm:text-6xl font-black text-white tracking-wide leading-none">Oppenheimer</h2>
                     
-                    <p id="sliderDesc" class="text-xs sm:text-sm text-brand-muted line-clamp-2 sm:line-clamp-3">
+                    <p id="sliderDesc" class="text-xs sm:text-sm text-gray-200 line-clamp-2 sm:line-clamp-3 max-w-xl">
                         The dramatic story of American scientist J. Robert Oppenheimer and his role in the development of the atomic bomb during World War II.
                     </p>
 
                     <div class="pt-2 flex flex-wrap items-center gap-2.5">
-                        <button id="sliderPlayBtn" onclick="openSliderMovie()" class="px-6 py-2.5 rounded-full bg-brand-gold text-brand-black font-extrabold text-xs hover:scale-105 transition flex items-center gap-2 gold-glow">
-                            <i class="fa-solid fa-play text-[10px]"></i>
-                            <span>Watch & Download</span>
+                        <button id="sliderPlayBtn" onclick="openSliderMovie()" class="px-6 py-2.5 rounded-md bg-white hover:bg-white/85 text-black font-extrabold text-sm transition flex items-center gap-2 shadow">
+                            <i class="fa-solid fa-play text-sm"></i>
+                            <span>Play</span>
                         </button>
-                        <button onclick="prevSlide()" class="p-2.5 rounded-full glass-panel hover:bg-white/10 text-white text-xs transition" title="Previous Slide">
+                        <button onclick="openSliderMovie()" class="px-5 py-2.5 rounded-md bg-zinc-500/70 hover:bg-zinc-500/50 text-white font-bold text-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-circle-info text-sm"></i>
+                            <span>More Info</span>
+                        </button>
+                        <button onclick="prevSlide()" class="p-2.5 rounded-full bg-black/50 hover:bg-black/80 border border-white/15 text-white text-xs transition" title="Previous Slide">
                             <i class="fa-solid fa-backward"></i>
                         </button>
-                        <button onclick="nextSlide()" class="p-2.5 rounded-full glass-panel hover:bg-white/10 text-white text-xs transition" title="Next Slide">
+                        <button onclick="nextSlide()" class="p-2.5 rounded-full bg-black/50 hover:bg-black/80 border border-white/15 text-white text-xs transition" title="Next Slide">
                             <i class="fa-solid fa-forward"></i>
                         </button>
-                        <button onclick="toggleSliderPause()" id="sliderPauseBtn" class="p-2.5 rounded-full glass-panel hover:bg-white/10 text-white text-xs transition" title="Pause/Play Auto-Slide">
+                        <button onclick="toggleSliderPause()" id="sliderPauseBtn" class="p-2.5 rounded-full bg-black/50 hover:bg-black/80 border border-white/15 text-white text-xs transition" title="Pause/Play Auto-Slide">
                             <i class="fa-solid fa-pause"></i>
                         </button>
                     </div>
+                </div>
+
+                <!-- Netflix Age Rating Badge Bottom-Right -->
+                <div class="hidden sm:flex items-center gap-2 absolute bottom-12 right-0 bg-black/65 border-l-2 border-white px-4 py-1 text-xs font-bold text-white">
+                    <span>U/A 16+</span>
                 </div>
 
                 <!-- Slider Indicators -->
@@ -563,7 +585,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <h3 id="catalogTitle" class="text-base sm:text-lg font-bold text-white tracking-wide">Search Results</h3>
                     <div class="flex items-center gap-2">
-                        <button onclick="setViewMode('grid')" id="viewGridBtn" class="px-2.5 py-1 rounded-lg bg-brand-gold text-black text-xs font-bold" title="Grid View"><i class="fa-solid fa-grip"></i></button>
+                        <button onclick="setViewMode('grid')" id="viewGridBtn" class="px-2.5 py-1 rounded-lg bg-brand-gold text-white text-xs font-bold" title="Grid View"><i class="fa-solid fa-grip"></i></button>
                         <button onclick="setViewMode('list')" id="viewListBtn" class="px-2.5 py-1 rounded-lg bg-white/5 text-white text-xs font-bold" title="Compact List View"><i class="fa-solid fa-list"></i></button>
                         <button onclick="cycleGridDensity()" id="densityBtn" class="hidden sm:inline-block px-2.5 py-1 rounded-lg bg-white/5 text-white text-xs font-semibold" title="Grid Density">Density: 5</button>
                         <button onclick="closeSearchResults()" class="text-xs text-brand-gold hover:underline ml-1">Back to Featured</button>
@@ -571,7 +593,7 @@
                 </div>
                 <div id="catalogGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
                 <div id="catalogLoadMoreWrap" class="hidden pt-4 text-center">
-                    <button onclick="loadMoreCatalog()" id="catalogLoadMoreBtn" class="px-6 py-2.5 rounded-full bg-white/10 hover:bg-brand-gold hover:text-black text-white font-bold text-xs transition border border-white/10">
+                    <button onclick="loadMoreCatalog()" id="catalogLoadMoreBtn" class="px-6 py-2.5 rounded-full bg-white/10 hover:bg-brand-gold hover:text-white text-white font-bold text-xs transition border border-white/10">
                         Load More Titles
                     </button>
                 </div>
@@ -677,11 +699,13 @@
                          class="w-24 sm:w-32 h-36 sm:h-48 object-cover rounded-xl shadow-2xl border-2 border-white/15 shrink-0 bg-brand-dark cursor-zoom-in hover:scale-105 transition">
                     <div class="space-y-1.5 min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                            <span id="modalQuality" class="px-2 py-0.5 rounded bg-brand-gold text-black font-extrabold text-[10px]">4K UHD</span>
-                            <span id="modalAudioBadge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold text-[10px]">Multi-Audio</span>
-                            <span id="modalYear" class="text-xs text-brand-muted font-bold">2024</span>
+                            <span class="text-xs font-extrabold text-emerald-400">98% Match</span>
+                            <span id="modalYear" class="text-xs text-gray-200 font-bold">2024</span>
+                            <span class="px-1.5 py-0.5 rounded border border-white/30 bg-black/50 text-[10px] font-bold text-gray-200">U/A 16+</span>
                             <span id="modalRuntime" class="text-xs text-brand-muted font-medium">• 2h 45m</span>
-                            <span id="modalRating" class="px-1.5 py-0.5 rounded bg-black/60 text-brand-gold font-bold text-xs flex items-center gap-1">
+                            <span id="modalQuality" class="px-2 py-0.5 rounded bg-brand-gold text-white font-extrabold text-[10px]">4K UHD</span>
+                            <span id="modalAudioBadge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold text-[10px]">Multi-Audio</span>
+                            <span id="modalRating" class="px-1.5 py-0.5 rounded bg-black/60 text-amber-400 font-bold text-xs flex items-center gap-1">
                                 <i class="fa-solid fa-star text-[10px]"></i> 8.9
                             </span>
                         </div>
@@ -773,32 +797,55 @@
                     <!-- Mirror Server Selector -->
                     <div class="pt-2 border-t border-white/10 flex flex-wrap items-center gap-2 text-[11px]">
                         <span class="text-brand-muted font-semibold">Server Mirror:</span>
-                        <button onclick="setActiveMirror('primary')" data-mirror="primary" class="mirror-btn px-2.5 py-1 rounded-lg bg-brand-gold text-black font-bold">Mirror 1 (Cloud Primary)</button>
+                        <button onclick="setActiveMirror('primary')" data-mirror="primary" class="mirror-btn px-2.5 py-1 rounded-lg bg-brand-gold text-white font-bold">Mirror 1 (Cloud Primary)</button>
                         <button onclick="setActiveMirror('direct')" data-mirror="direct" class="mirror-btn px-2.5 py-1 rounded-lg bg-white/5 text-white hover:bg-white/10 font-semibold">Mirror 2 (Direct File)</button>
                         <button onclick="setActiveMirror('vlc')" data-mirror="vlc" class="mirror-btn px-2.5 py-1 rounded-lg bg-white/5 text-white hover:bg-white/10 font-semibold">📱 VLC / MX Player</button>
                     </div>
                 </div>
 
-                <!-- IN-PAGE VIDEO PREVIEW PLAYER (RESUMABLE) -->
-                <div id="inlineVideoPlayerWrap" class="hidden rounded-2xl overflow-hidden bg-black border border-brand-gold/30 p-3 space-y-2">
-                    <div class="flex items-center justify-between text-xs">
-                        <span id="inlinePlayerTitle" class="font-bold text-brand-gold truncate">CineVibe Player</span>
+                <!-- IN-PAGE NETFLIX VIDEO PLAYER (AUDIO SWITCH + EMBEDDED/LOCAL SUBTITLES + RESUME) -->
+                <div id="inlineVideoPlayerWrap" class="hidden rounded-2xl overflow-hidden bg-black border border-[#E50914]/50 p-3 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="px-1.5 py-0.5 rounded bg-[#E50914] text-white font-display text-xs leading-none">N</span>
+                            <span id="inlinePlayerTitle" class="font-bold text-white truncate">CineVibe Player</span>
+                            <span id="inlineTrackStatus" class="hidden sm:inline px-2 py-0.5 rounded bg-white/10 text-[10px] text-gray-300 font-semibold">Checking tracks...</span>
+                        </div>
                         <div class="flex items-center gap-2">
-                            <select onchange="setPlaybackSpeed(this.value)" class="px-2 py-0.5 rounded bg-brand-dark border border-white/10 text-[11px] text-white">
+                            <select onchange="setPlaybackSpeed(this.value)" class="px-2 py-1 rounded bg-[#181818] border border-white/15 text-[11px] text-white" title="Playback Speed">
                                 <option value="1">1.0x</option>
                                 <option value="1.25">1.25x</option>
                                 <option value="1.5">1.5x</option>
                                 <option value="2">2.0x</option>
                             </select>
-                            <button onclick="closeInlinePlayer()" class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[11px] font-bold">Close Player</button>
+                            <button onclick="closeInlinePlayer()" class="px-2.5 py-1 rounded bg-[#E50914]/25 hover:bg-[#E50914] text-white text-[11px] font-bold transition">Close</button>
                         </div>
                     </div>
-                    <video id="inlineVideoEl" controls playsinline class="w-full max-h-80 rounded-xl bg-black"></video>
+                    <video id="inlineVideoEl" controls playsinline crossorigin="anonymous" class="w-full max-h-80 rounded-xl bg-black"></video>
+                    <!-- Live Audio Language & Subtitle Track Controls -->
+                    <div class="flex flex-wrap items-center gap-2 pt-1 text-[11px] bg-[#141414] p-2.5 rounded-xl border border-white/10">
+                        <label class="flex items-center gap-1.5 text-gray-300 font-semibold">
+                            <span>🎧 Audio:</span>
+                            <select id="inlineAudioSelect" onchange="switchInlineAudio(this.value)" class="px-2 py-1 rounded bg-[#222] border border-white/15 text-white font-semibold max-w-[170px]">
+                                <option value="">Default Audio</option>
+                            </select>
+                        </label>
+                        <label class="flex items-center gap-1.5 text-gray-300 font-semibold">
+                            <span>💬 Subtitles:</span>
+                            <select id="inlineSubSelect" onchange="switchInlineSubtitle(this.value)" class="px-2 py-1 rounded bg-[#222] border border-white/15 text-white font-semibold max-w-[170px]">
+                                <option value="off">Off</option>
+                            </select>
+                        </label>
+                        <label class="cursor-pointer px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-white font-semibold transition ml-auto">
+                            + Load SRT/VTT
+                            <input type="file" accept=".vtt,.srt" onchange="loadInlineLocalSub(this)" class="hidden">
+                        </label>
+                    </div>
                 </div>
 
                 <!-- STREAM / DOWNLOAD ACTION BUTTONS -->
                 <div class="pt-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-                    <button onclick="openInlinePlayer()" class="py-3 px-4 rounded-xl bg-brand-gold text-brand-black font-extrabold text-xs hover:bg-brand-goldDark transition flex items-center justify-center gap-2 gold-glow">
+                    <button onclick="openInlinePlayer()" class="py-3 px-4 rounded-xl bg-white hover:bg-white/85 text-black font-extrabold text-xs transition flex items-center justify-center gap-2 shadow">
                         <i class="fa-solid fa-play"></i>
                         <span>PLAY IN-PAGE</span>
                     </button>
@@ -865,18 +912,18 @@
 
             <!-- AI Mood Presets -->
             <div class="flex flex-wrap gap-1.5 text-[11px]">
-                <button onclick="runAiPreset('Best 2024 Hindi action movies')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-gold hover:text-black text-gray-200 transition">🔥 Hindi Action</button>
-                <button onclick="runAiPreset('Mind bending sci-fi 4K movies')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-gold hover:text-black text-gray-200 transition">🧠 Sci-Fi 4K</button>
-                <button onclick="runAiPreset('Best romantic kdrama to binge')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-gold hover:text-black text-gray-200 transition">👑 Binge K-Drama</button>
-                <button onclick="runAiPreset('Dark fantasy action anime')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-gold hover:text-black text-gray-200 transition">⚔️ Dark Anime</button>
-                <button onclick="runAiPreset('Family comedy movie night')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-gold hover:text-black text-gray-200 transition">🍿 Family Night</button>
+                <button onclick="runAiPreset('Best 2024 Hindi action movies')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-gold hover:text-white text-gray-200 transition">🔥 Hindi Action</button>
+                <button onclick="runAiPreset('Mind bending sci-fi 4K movies')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-gold hover:text-white text-gray-200 transition">🧠 Sci-Fi 4K</button>
+                <button onclick="runAiPreset('Best romantic kdrama to binge')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-gold hover:text-white text-gray-200 transition">👑 Binge K-Drama</button>
+                <button onclick="runAiPreset('Dark fantasy action anime')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-gold hover:text-white text-gray-200 transition">⚔️ Dark Anime</button>
+                <button onclick="runAiPreset('Family comedy movie night')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-brand-gold hover:text-white text-gray-200 transition">🍿 Family Night</button>
             </div>
 
             <div class="relative">
                 <textarea id="aiQueryInput" rows="3" 
                           placeholder="e.g. 'Mujhe 2024 ki action movies dikhao jisme revenge story ho' or 'Suggest best anime of 2023'..." 
                           class="w-full p-3.5 rounded-xl bg-brand-dark border border-white/10 text-xs text-white placeholder-brand-muted focus:outline-none focus:border-brand-gold transition resize-none"></textarea>
-                <button onclick="askGeminiAI()" id="aiSubmitBtn" class="mt-2 w-full py-2.5 rounded-xl bg-brand-gold text-black font-extrabold text-xs hover:bg-brand-goldDark transition flex items-center justify-center gap-2">
+                <button onclick="askGeminiAI()" id="aiSubmitBtn" class="mt-2 w-full py-2.5 rounded-xl bg-brand-gold text-white font-extrabold text-xs hover:bg-brand-goldDark transition flex items-center justify-center gap-2">
                     <i class="fa-solid fa-sparkles"></i>
                     <span>Ask CineVibe AI</span>
                 </button>
@@ -910,10 +957,10 @@
                 <div>
                     <label class="block text-brand-muted mb-1 text-[11px]">Cinema Theme:</label>
                     <div class="grid grid-cols-4 gap-1.5">
-                        <button onclick="applyTheme('default')" class="py-1.5 rounded-lg bg-[#080808] border border-brand-gold text-brand-gold font-bold text-[10px]">Gold</button>
+                        <button onclick="applyTheme('default')" class="py-1.5 rounded-lg bg-[#141414] border border-[#E50914] text-[#E50914] font-bold text-[10px]">Netflix</button>
                         <button onclick="applyTheme('oled')" class="py-1.5 rounded-lg bg-black border border-white/20 text-white font-bold text-[10px]">OLED</button>
+                        <button onclick="applyTheme('gold')" class="py-1.5 rounded-lg bg-[#080808] border border-amber-400/50 text-[#E50914] font-bold text-[10px]">Gold</button>
                         <button onclick="applyTheme('midnight')" class="py-1.5 rounded-lg bg-[#060b16] border border-sky-400/50 text-sky-300 font-bold text-[10px]">Midnight</button>
-                        <button onclick="applyTheme('crimson')" class="py-1.5 rounded-lg bg-[#100608] border border-rose-400/50 text-rose-300 font-bold text-[10px]">Crimson</button>
                     </div>
                 </div>
                 <div>
@@ -940,7 +987,7 @@
 
             <div class="pt-2 flex justify-end gap-2">
                 <button onclick="closeModal('settingsModal')" class="px-4 py-2 rounded-xl bg-white/5 text-xs text-brand-muted hover:text-white">Cancel</button>
-                <button onclick="saveSettings()" class="px-5 py-2 rounded-xl bg-brand-gold text-black font-bold text-xs hover:bg-brand-goldDark">Save Settings</button>
+                <button onclick="saveSettings()" class="px-5 py-2 rounded-xl bg-brand-gold text-white font-bold text-xs hover:bg-brand-goldDark">Save Settings</button>
             </div>
         </div>
     </div>
@@ -1028,7 +1075,7 @@
                     <label class="block text-brand-muted mb-1">Notes (Season/Episode etc.)</label>
                     <input type="text" id="reqNotesInput" placeholder="Optional details..." class="w-full p-2.5 rounded-xl bg-brand-dark border border-white/10 text-white">
                 </div>
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-gold text-black font-extrabold text-xs hover:bg-brand-goldDark transition">Submit Request</button>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-gold text-white font-extrabold text-xs hover:bg-brand-goldDark transition">Submit Request</button>
             </form>
         </div>
     </div>
@@ -1081,7 +1128,7 @@
                 <p><b class="text-white">3. Dual Audio / MKV on Phone:</b> If browser video has no audio on HEVC/AC3 MKV files, use <b>VLC / MX Player</b> mirror or click <b>TG BOT</b>.</p>
                 <p><b class="text-white">4. Render Cold Start:</b> First request after idle may take 10–20 seconds while the cloud streamer wakes up.</p>
             </div>
-            <button onclick="closeModal('helpModal')" class="w-full py-2 rounded-xl bg-brand-gold text-black font-bold">Got It</button>
+            <button onclick="closeModal('helpModal')" class="w-full py-2 rounded-xl bg-brand-gold text-white font-bold">Got It</button>
         </div>
     </div>
 
@@ -1143,7 +1190,7 @@
                 <p>✔ Real-time metadata integrity checks against TMDB registry</p>
                 <p>✔ Expiring tokens and high-speed DC4 session pool routing</p>
             </div>
-            <button onclick="closeModal('legalModal')" class="w-full py-2.5 rounded-xl bg-brand-gold text-black font-bold text-xs">Acknowledge</button>
+            <button onclick="closeModal('legalModal')" class="w-full py-2.5 rounded-xl bg-brand-gold text-white font-bold text-xs">Acknowledge</button>
         </div>
     </div>
 
@@ -15564,7 +15611,7 @@
             const shortTitle = chars.length > 22 ? chars.slice(0, 20).join('') + '...' : rawTitle;
             const safeTitle = escapeHtml(shortTitle);
             const safeSub = escapeHtml(`${year || 'CineVibe'} • ${quality || 'HD'}`);
-            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450"><rect width="300" height="450" fill="#121212"/><rect x="12" y="12" width="276" height="426" fill="none" stroke="#FFC928" stroke-width="1.5" opacity="0.35" rx="12"/><circle cx="150" cy="160" r="38" fill="#FFC928" opacity="0.15"/><path d="M142 145 L164 160 L142 175 Z" fill="#FFC928"/><text x="150" y="240" font-family="sans-serif" font-weight="800" font-size="18" fill="#FFFFFF" text-anchor="middle">${safeTitle}</text><text x="150" y="270" font-family="sans-serif" font-weight="600" font-size="13" fill="#FFC928" text-anchor="middle">${safeSub}</text><text x="150" y="385" font-family="sans-serif" font-weight="500" font-size="11" fill="#888888" text-anchor="middle">CINEVIBE CINEMA</text></svg>`;
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450"><rect width="300" height="450" fill="#181818"/><rect x="12" y="12" width="276" height="426" fill="none" stroke="#E50914" stroke-width="1.5" opacity="0.45" rx="10"/><circle cx="150" cy="160" r="36" fill="#E50914" opacity="0.2"/><path d="M142 145 L164 160 L142 175 Z" fill="#E50914"/><text x="150" y="240" font-family="sans-serif" font-weight="800" font-size="18" fill="#FFFFFF" text-anchor="middle">${safeTitle}</text><text x="150" y="270" font-family="sans-serif" font-weight="600" font-size="13" fill="#E50914" text-anchor="middle">${safeSub}</text><text x="150" y="385" font-family="sans-serif" font-weight="700" font-size="11" fill="#B3B3B3" text-anchor="middle">CINEVIBE NETFLIX</text></svg>`;
             return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
         }
 
@@ -15610,10 +15657,10 @@
             });
             const years = Array.from(yearsSet).sort((a, b) => b - a);
             let html = `<span class="text-brand-muted font-semibold shrink-0 text-[11px]">Year:</span>`;
-            html += `<button onclick="filterByYear(null)" id="yearPillAll" class="px-2.5 py-1 rounded-lg ${selectedYear === null ? 'bg-brand-gold text-black font-bold' : 'bg-white/5 hover:bg-white/10 text-white font-semibold'} shrink-0 year-pill">All Years</button>`;
+            html += `<button onclick="filterByYear(null)" id="yearPillAll" class="px-2.5 py-1 rounded-lg ${selectedYear === null ? 'bg-brand-gold text-white font-bold' : 'bg-white/5 hover:bg-white/10 text-white font-semibold'} shrink-0 year-pill">All Years</button>`;
             years.forEach(y => {
                 const isActive = Number(selectedYear) === y;
-                html += `<button onclick="filterByYear(${y})" id="yearPill${y}" class="px-2.5 py-1 rounded-lg ${isActive ? 'bg-brand-gold text-black font-bold' : 'bg-white/5 hover:bg-white/10 text-white font-semibold'} shrink-0 year-pill">${y}</button>`;
+                html += `<button onclick="filterByYear(${y})" id="yearPill${y}" class="px-2.5 py-1 rounded-lg ${isActive ? 'bg-brand-gold text-white font-bold' : 'bg-white/5 hover:bg-white/10 text-white font-semibold'} shrink-0 year-pill">${y}</button>`;
             });
             container.innerHTML = html;
         }
@@ -15625,7 +15672,7 @@
             bar.innerHTML = `<span class="text-brand-muted font-semibold shrink-0 mr-1">A-Z:</span>` + letters.map(ch => {
                 const label = ch === '' ? 'All' : ch;
                 const isAct = facetFilters.alpha === ch;
-                return `<button onclick="setAlphaFilter('${ch}')" class="px-2 py-0.5 rounded ${isAct ? 'bg-brand-gold text-black font-bold' : 'bg-white/5 hover:bg-white/15 text-gray-300'} shrink-0 transition">${label}</button>`;
+                return `<button onclick="setAlphaFilter('${ch}')" class="px-2 py-0.5 rounded ${isAct ? 'bg-brand-gold text-white font-bold' : 'bg-white/5 hover:bg-white/15 text-gray-300'} shrink-0 transition">${label}</button>`;
             }).join('');
         }
 
@@ -15861,15 +15908,16 @@
         }
 
         function applyTheme(name, notify = true) {
-            activeTheme = name || 'default';
-            document.body.classList.remove('theme-oled', 'theme-midnight', 'theme-crimson');
+            const resolved = (!name || name === 'crimson' || name === 'netflix') ? 'default' : name;
+            activeTheme = resolved;
+            document.body.classList.remove('theme-oled', 'theme-midnight', 'theme-gold');
             if (activeTheme !== 'default') document.body.classList.add(`theme-${activeTheme}`);
             localStorage.setItem('cinevibe_theme', activeTheme);
-            if (notify) showToast(`Theme switched to ${activeTheme.toUpperCase()}`);
+            if (notify) showToast(`Theme switched to ${activeTheme === 'default' ? 'NETFLIX' : activeTheme.toUpperCase()}`);
         }
 
         function cycleTheme() {
-            const order = ['default', 'oled', 'midnight', 'crimson'];
+            const order = ['default', 'oled', 'gold', 'midnight'];
             const next = order[(order.indexOf(activeTheme) + 1) % order.length];
             applyTheme(next, true);
         }
@@ -15977,33 +16025,40 @@
             openMovieDetails(pick.id);
         }
 
-        // Homepage Movie & Series Sections (Strictly Separated + Personal Shelves)
+        // Homepage Movie & Series Sections (Netflix Top 10 + Strictly Separated Rows)
         function renderSections() {
             const container = document.getElementById('sectionsContainer');
             let html = '';
 
             // 1. Continue Watching Shelf
             if (userContinue.length > 0) {
-                html += renderShelfHtml('▶️ Continue Watching', userContinue.slice(0, 12), "openLibraryHub('continue')");
+                html += renderShelfHtml('Continue Watching for You', userContinue.slice(0, 12), "openLibraryHub('continue')", true);
             }
 
-            // 2. My Watchlist Shelf
+            // 2. My List Shelf
             if (userWatchlist.length > 0) {
-                html += renderShelfHtml('❤️ My Saved Watchlist', userWatchlist.slice(0, 12), "openLibraryHub('watchlist')");
+                html += renderShelfHtml('My List', userWatchlist.slice(0, 12), "openLibraryHub('watchlist')");
+            }
+
+            // 3. Signature Netflix Top 10 in India Today (Numbered Row)
+            const top10Pool = MOVIES_CATALOG.filter(m => !familySafeMode || !isAdultRisk(m))
+                .slice().sort((a, b) => (parseFloat(b.rating || 0) - parseFloat(a.rating || 0))).slice(0, 10);
+            if (top10Pool.length > 0) {
+                html += renderTop10ShelfHtml('🇮🇳 Top 10 Movies & Series in India Today', top10Pool);
             }
 
             const sections = {
-                "latest": { title: "✨ Latest 2024–2026 Releases", filter: m => Number(m.year) >= 2024 },
-                "movies": { title: "🎬 Popular Movies (144p to 4K)", filter: m => matchesCategory(m, 'movies') },
-                "series": { title: "📺 Web Series (Episode-Wise)", filter: m => m.category === 'series' },
-                "anime": { title: "⚔️ Action & Fantasy Anime", filter: m => m.category === 'anime' },
-                "kdrama": { title: "👑 Royal K-Dramas & Romances", filter: m => m.category === 'kdrama' },
-                "top_rated": { title: "⭐ Top Rated 8.0+ Gems", filter: m => Number(m.rating) >= 8.0 },
-                "mini_size": { title: "📶 Small Size (<600 MB) Data Saver", filter: m => parseSizeMb(m) <= 600 },
-                "4k": { title: "💎 4K Ultra HD Collection", filter: m => matchesCategory(m, '4k') },
-                "bollywood": { title: "🍿 Bollywood Blockbusters", filter: m => matchesCategory(m, 'bollywood') },
-                "hollywood": { title: "🌎 Hollywood Cinema", filter: m => matchesCategory(m, 'hollywood') },
-                "south": { title: "🌴 South Indian Cinema", filter: m => matchesCategory(m, 'south') }
+                "latest": { title: "New on CineVibe", filter: m => Number(m.year) >= 2024 },
+                "movies": { title: "Trending Blockbuster Movies (144p–4K)", filter: m => matchesCategory(m, 'movies') },
+                "series": { title: "Binge-Worthy Web Series", filter: m => m.category === 'series' },
+                "anime": { title: "Top Anime & Action", filter: m => m.category === 'anime' },
+                "kdrama": { title: "Popular K-Dramas", filter: m => m.category === 'kdrama' },
+                "top_rated": { title: "Critically Acclaimed 8.0+ Gems", filter: m => Number(m.rating) >= 8.0 },
+                "mini_size": { title: "Data Saver (<600 MB) Quick Watch", filter: m => parseSizeMb(m) <= 600 },
+                "4k": { title: "4K Ultra HD & HDR", filter: m => matchesCategory(m, '4k') },
+                "bollywood": { title: "Indian Cinema & Bollywood", filter: m => matchesCategory(m, 'bollywood') },
+                "hollywood": { title: "Hollywood Hits", filter: m => matchesCategory(m, 'hollywood') },
+                "south": { title: "South Indian Action", filter: m => matchesCategory(m, 'south') }
             };
 
             for (const [key, sec] of Object.entries(sections)) {
@@ -16017,17 +16072,41 @@
             container.innerHTML = html;
         }
 
-        function renderShelfHtml(title, list, onclickCode) {
+        function renderTop10ShelfHtml(title, list) {
+            return `
+                <div class="shelf-row space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base sm:text-xl font-extrabold text-white tracking-wide flex items-center gap-2">
+                            <span class="px-1.5 py-0.5 rounded bg-[#E50914] text-white text-[10px] font-black">TOP 10</span>
+                            <span>${title}</span>
+                        </h3>
+                        <button onclick="setSortOrder('rating_desc');setCategory('all_catalog')" class="text-xs text-[#E50914] hover:underline font-bold">Explore All →</button>
+                    </div>
+                    <div class="shelf-track flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar pb-3 pt-1 pl-2">
+                        ${list.map((m, i) => `
+                            <div class="flex items-end shrink-0 cursor-pointer group" onclick="openMovieDetails('${escapeAttr(m.id)}')">
+                                <svg viewBox="0 0 95 130" class="w-12 sm:w-16 h-32 sm:h-40 shrink-0 -mr-4 sm:-mr-5 z-0 pointer-events-none">
+                                    <text x="4" y="122" class="top10-rank-svg">${i + 1}</text>
+                                </svg>
+                                <div class="relative z-10">${createMovieCard(m, false)}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderShelfHtml(title, list, onclickCode, showProgressBar = false) {
             const shelfCap = liteMode ? 12 : 16;
             const visibleList = list.slice(0, shelfCap);
             return `
                 <div class="shelf-row space-y-3">
                     <div class="flex items-center justify-between">
                         <h3 class="text-base sm:text-xl font-bold text-white tracking-wide">${title}</h3>
-                        <button onclick="${onclickCode}" class="text-xs text-brand-gold hover:underline font-semibold">View All (${list.length}) →</button>
+                        <button onclick="${onclickCode}" class="text-xs text-[#E50914] hover:underline font-bold">View All (${list.length}) →</button>
                     </div>
                     <div class="shelf-track flex gap-3.5 sm:gap-4 overflow-x-auto no-scrollbar pb-3 pt-1">
-                        ${visibleList.map(m => createMovieCard(m, false)).join('')}
+                        ${visibleList.map(m => createMovieCard(m, false, showProgressBar)).join('')}
                     </div>
                 </div>
             `;
@@ -16047,7 +16126,7 @@
             img.src = svgPosterUrl(title, year, quality);
         }
 
-        function createMovieCard(m, allowListMode = true) {
+        function createMovieCard(m, allowListMode = true, showProgressBar = false) {
             const qualityStr = String(m.quality || '1080p');
             const badgeText = qualityStr.includes('4K') ? '4K UHD' : qualityStr.includes('1440p') ? '2K' : qualityStr.includes('1080p') ? '1080p' : qualityStr.includes('720p') ? '720p' : qualityStr.split(' ')[0];
             const firstLang = Array.isArray(m.languages) && m.languages.length ? m.languages[0] : (m.category ? m.category.toUpperCase() : 'Cinema');
@@ -16060,18 +16139,20 @@
 
             if (allowListMode && viewMode === 'list') {
                 return `
-                    <div class="col-span-full card-surface rounded-xl border border-white/10 hover:border-brand-gold/50 p-3 flex items-center gap-3.5 cursor-pointer" onclick="openMovieDetails('${escapeAttr(m.id)}')">
+                    <div class="col-span-full card-surface rounded-xl border border-white/10 hover:border-[#E50914]/60 p-3 flex items-center gap-3.5 cursor-pointer" onclick="openMovieDetails('${escapeAttr(m.id)}')">
                         <img src="${escapeAttr(posterSrc)}" referrerpolicy="no-referrer" alt="${escapeAttr(m.title)}" data-title="${escapeAttr(m.title)}" data-year="${escapeAttr(m.year)}" data-quality="${escapeAttr(badgeText)}" onerror="handleImageError(this)" loading="lazy" decoding="async" fetchpriority="low" class="w-14 h-20 object-cover rounded-lg shrink-0 bg-brand-dark">
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center gap-2 flex-wrap">
+                                <span class="px-1 py-0.5 rounded bg-[#E50914] text-white font-display text-[10px] leading-none">N</span>
                                 <h4 class="text-sm font-bold text-white truncate">${escapeHtml(m.title)}</h4>
-                                <span class="px-1.5 py-0.5 rounded bg-brand-gold text-black text-[10px] font-extrabold">${escapeHtml(badgeText)}</span>
+                                <span class="px-1.5 py-0.5 rounded bg-[#E50914] text-white text-[10px] font-extrabold">${escapeHtml(badgeText)}</span>
                                 ${tech.isDual ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Dual Audio</span>' : ''}
-                                ${isSeries ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-bold">${epCount > 1 ? epCount + ' Eps' : 'Series'}</span>` : ''}
+                                ${isSeries ? `<span class="px-1.5 py-0.5 rounded bg-white/10 text-gray-200 text-[10px] font-bold">${epCount > 1 ? epCount + ' Eps' : 'Series'}</span>` : ''}
                                 ${isWatched ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">✔ Watched</span>' : ''}
                             </div>
                             <p class="text-[11px] text-brand-muted truncate mt-0.5 font-mono">${escapeHtml(m.file_name || m.title)}</p>
                             <div class="flex items-center gap-3 text-[11px] text-brand-muted mt-1">
+                                <span class="text-emerald-400 font-bold">98% Match</span>
                                 <span>⭐ ${escapeHtml(m.rating ?? '8.0')}</span>
                                 <span>${escapeHtml(m.year || '')}</span>
                                 <span>${escapeHtml(m.file_size_human || 'HD')}</span>
@@ -16079,20 +16160,22 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <button onclick="toggleCardWatchlist(event, '${escapeAttr(m.id)}')" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 flex items-center justify-center" title="Watchlist">
-                                <i class="${inWl ? 'fa-solid text-rose-500' : 'fa-regular text-gray-300'} fa-heart text-xs"></i>
+                            <button onclick="toggleCardWatchlist(event, '${escapeAttr(m.id)}')" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 flex items-center justify-center" title="My List">
+                                <i class="${inWl ? 'fa-solid text-[#E50914]' : 'fa-regular text-gray-300'} fa-heart text-xs"></i>
                             </button>
-                            <span class="px-3 py-1.5 rounded-lg bg-brand-gold text-black font-bold text-xs">${isSeries ? 'Episodes' : 'Watch'}</span>
+                            <span class="px-3 py-1.5 rounded bg-white text-black font-bold text-xs">${isSeries ? 'Episodes' : 'Play'}</span>
                         </div>
                     </div>
                 `;
             }
 
-            const typeBadge = isSeries ? `<span class="px-1.5 py-0.5 rounded bg-brand-gold text-black text-[9px] font-black uppercase">${epCount > 1 ? epCount + ' Eps' : 'Series'}</span>` : '';
-            const dualBadge = (!isSeries && tech.isDual) ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/90 text-black text-[9px] font-black uppercase">Dual</span>` : '';
+            const nRibbon = `<span class="px-1 py-0.5 rounded bg-[#E50914] text-white font-display text-[11px] leading-none shadow">N</span>`;
+            const typeBadge = isSeries ? `<span class="px-1.5 py-0.5 rounded bg-black/85 text-white border border-white/20 text-[9px] font-black uppercase">${epCount > 1 ? epCount + ' Eps' : 'Series'}</span>` : '';
+            const dualBadge = (!isSeries && tech.isDual) ? `<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-black uppercase">Dual</span>` : '';
+            const progressHtml = showProgressBar ? `<div class="h-1 w-full bg-white/15"><div class="h-full bg-[#E50914]" style="width:65%"></div></div>` : '';
 
             return `
-                <div class="movie-card group relative shrink-0 w-36 sm:w-44 card-surface rounded-xl overflow-hidden border border-white/5 cursor-pointer flex flex-col" onclick="openMovieDetails('${escapeAttr(m.id)}')">
+                <div class="movie-card group relative shrink-0 w-36 sm:w-44 card-surface rounded-md overflow-hidden border border-white/5 cursor-pointer flex flex-col" onclick="openMovieDetails('${escapeAttr(m.id)}')">
                     <div class="relative h-52 sm:h-64 w-full bg-brand-dark overflow-hidden">
                         <img src="${escapeAttr(posterSrc)}" referrerpolicy="no-referrer" alt="${escapeAttr(m.title)}" 
                              data-title="${escapeAttr(m.title)}" data-year="${escapeAttr(m.year)}" data-quality="${escapeAttr(badgeText)}"
@@ -16101,30 +16184,31 @@
                              decoding="async"
                              fetchpriority="low"
                              class="w-full h-full object-cover">
-                        <div class="absolute top-2 left-2 flex flex-col gap-1 items-start">${typeBadge}${dualBadge}</div>
-                        <div class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-black/85 text-[10px] font-bold text-brand-gold border border-brand-gold/30">
+                        <div class="absolute top-2 left-2 flex flex-col gap-1 items-start">${nRibbon}${typeBadge}${dualBadge}</div>
+                        <div class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-black/85 text-[10px] font-bold text-white border border-white/20">
                             ${escapeHtml(badgeText)}
                         </div>
                         <div class="absolute bottom-2 left-2 px-1.5 py-0.5 rounded bg-black/85 text-[10px] font-semibold text-white flex items-center gap-1">
-                            <i class="fa-solid fa-star text-brand-gold text-[9px]"></i> ${escapeHtml(m.rating ?? '8.0')}
+                            <i class="fa-solid fa-star text-[#E50914] text-[9px]"></i> ${escapeHtml(m.rating ?? '8.0')}
                         </div>
                         <div class="absolute bottom-2 right-2 flex items-center gap-1">
                             <button onclick="toggleCardWatched(event, '${escapeAttr(m.id)}')" class="w-6 h-6 rounded-full bg-black/75 hover:bg-black flex items-center justify-center border border-white/10" title="Mark Watched">
                                 <i class="${isWatched ? 'fa-solid text-emerald-400' : 'fa-regular text-gray-300'} fa-circle-check text-[11px]"></i>
                             </button>
-                            <button onclick="toggleCardWatchlist(event, '${escapeAttr(m.id)}')" class="w-6 h-6 rounded-full bg-black/75 hover:bg-black flex items-center justify-center border border-white/10" title="Save Watchlist">
-                                <i class="${inWl ? 'fa-solid text-rose-500' : 'fa-regular text-gray-300'} fa-heart text-[11px]"></i>
+                            <button onclick="toggleCardWatchlist(event, '${escapeAttr(m.id)}')" class="w-6 h-6 rounded-full bg-black/75 hover:bg-black flex items-center justify-center border border-white/10" title="My List">
+                                <i class="${inWl ? 'fa-solid text-[#E50914]' : 'fa-regular text-gray-300'} fa-heart text-[11px]"></i>
                             </button>
                         </div>
                     </div>
-                    <div class="p-3 flex flex-col flex-1 justify-between">
+                    ${progressHtml}
+                    <div class="p-2.5 flex flex-col flex-1 justify-between">
                         <div>
                             <h4 class="text-xs sm:text-sm font-bold text-white line-clamp-1">${escapeHtml(m.title)}</h4>
                             <span class="text-[11px] text-brand-muted block mt-0.5">${escapeHtml(m.year || '')} • ${escapeHtml(firstLang)}</span>
                         </div>
-                        <div class="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[10px] text-brand-muted">
+                        <div class="mt-2 pt-1.5 border-t border-white/5 flex items-center justify-between text-[10px] text-brand-muted">
                             <span>${escapeHtml(m.file_size_human || 'HD')}</span>
-                            <span class="text-brand-gold font-bold">${isSeries ? 'Episodes →' : 'Watch →'}</span>
+                            <span class="text-white font-bold">${isSeries ? 'Episodes →' : '▶ Play'}</span>
                         </div>
                     </div>
                 </div>
@@ -16153,7 +16237,7 @@
                 const b = document.getElementById(id);
                 if (!b) return;
                 b.className = on
-                    ? 'px-2.5 py-1 rounded-lg bg-brand-gold text-black border border-brand-gold text-[11px] font-extrabold transition'
+                    ? 'px-2.5 py-1 rounded-lg bg-brand-gold text-white border border-brand-gold text-[11px] font-extrabold transition'
                     : 'px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[11px] font-semibold text-white hover:border-brand-gold transition';
             });
         }
@@ -16230,13 +16314,13 @@
                 btn.className = 'px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white font-semibold shrink-0 year-pill';
             });
             const activeYearBtn = selectedYear ? document.getElementById(`yearPill${selectedYear}`) : document.getElementById('yearPillAll');
-            if (activeYearBtn) activeYearBtn.className = 'px-2.5 py-1 rounded-lg bg-brand-gold text-black font-bold shrink-0 year-pill';
+            if (activeYearBtn) activeYearBtn.className = 'px-2.5 py-1 rounded-lg bg-brand-gold text-white font-bold shrink-0 year-pill';
 
             document.querySelectorAll('.month-pill').forEach(btn => {
                 btn.className = 'px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 text-white shrink-0 month-pill';
             });
             const activeMonthBtn = selectedMonth ? document.getElementById(`moPill${selectedMonth}`) : document.getElementById('moPillAll');
-            if (activeMonthBtn) activeMonthBtn.className = 'px-2 py-0.5 rounded bg-brand-gold text-black font-bold shrink-0 month-pill';
+            if (activeMonthBtn) activeMonthBtn.className = 'px-2 py-0.5 rounded bg-brand-gold text-white font-bold shrink-0 month-pill';
         }
 
         function filterByYear(year) {
@@ -16339,7 +16423,7 @@
             document.querySelectorAll('.pill-btn').forEach(btn => {
                 const isMatch = btn.dataset.cat === cat || (!cat && btn.dataset.cat === '');
                 btn.className = isMatch
-                    ? 'pill-btn px-3 py-1.5 rounded-full bg-brand-gold text-brand-black font-bold shrink-0 transition'
+                    ? 'pill-btn px-3 py-1.5 rounded-full bg-brand-gold text-white font-bold shrink-0 transition'
                     : 'pill-btn px-3 py-1.5 rounded-full bg-brand-card hover:bg-white/10 text-white shrink-0 transition';
             });
         }
@@ -16348,7 +16432,7 @@
             document.querySelectorAll('.qual-pill').forEach(btn => {
                 const isMatch = btn.dataset.q === q;
                 btn.className = isMatch
-                    ? 'qual-pill px-2.5 py-1 rounded-lg bg-brand-gold text-black font-bold shrink-0 transition'
+                    ? 'qual-pill px-2.5 py-1 rounded-lg bg-brand-gold text-white font-bold shrink-0 transition'
                     : 'qual-pill px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white font-semibold shrink-0 transition';
             });
         }
@@ -16435,8 +16519,8 @@
             const lBtn = document.getElementById('viewListBtn');
             const dBtn = document.getElementById('densityBtn');
             if (dBtn) dBtn.innerText = `Density: ${gridDensity}`;
-            if (gBtn) gBtn.className = viewMode === 'grid' ? 'px-2.5 py-1 rounded-lg bg-brand-gold text-black text-xs font-bold' : 'px-2.5 py-1 rounded-lg bg-white/5 text-white text-xs font-bold';
-            if (lBtn) lBtn.className = viewMode === 'list' ? 'px-2.5 py-1 rounded-lg bg-brand-gold text-black text-xs font-bold' : 'px-2.5 py-1 rounded-lg bg-white/5 text-white text-xs font-bold';
+            if (gBtn) gBtn.className = viewMode === 'grid' ? 'px-2.5 py-1 rounded-lg bg-brand-gold text-white text-xs font-bold' : 'px-2.5 py-1 rounded-lg bg-white/5 text-white text-xs font-bold';
+            if (lBtn) lBtn.className = viewMode === 'list' ? 'px-2.5 py-1 rounded-lg bg-brand-gold text-white text-xs font-bold' : 'px-2.5 py-1 rounded-lg bg-white/5 text-white text-xs font-bold';
             if (!grid) return;
             if (viewMode === 'list') {
                 grid.className = 'grid grid-cols-1 gap-3';
@@ -16465,7 +16549,7 @@
                     <div class="col-span-full py-16 text-center space-y-3">
                         <p class="text-brand-muted text-sm">No titles found for this filter/search.</p>
                         <div class="flex justify-center gap-2">
-                            <button onclick="openModal('aiModal')" class="px-4 py-2 rounded-full bg-brand-gold text-black font-bold text-xs">Ask CineVibe AI</button>
+                            <button onclick="openModal('aiModal')" class="px-4 py-2 rounded-full bg-brand-gold text-white font-bold text-xs">Ask CineVibe AI</button>
                             <button onclick="openModal('requestModal')" class="px-4 py-2 rounded-full bg-white/10 text-white font-bold text-xs">Request This Title</button>
                         </div>
                     </div>`;
@@ -16542,7 +16626,7 @@
             if (!el) return;
             if (!recentSearches.length) { el.innerHTML = ''; return; }
             el.innerHTML = `<span class="text-brand-muted ml-2 shrink-0">Recent:</span>` +
-                recentSearches.slice(0, 4).map(q => `<button onclick="quickSearch('${escapeAttr(q)}')" class="px-2 py-0.5 rounded-full bg-white/10 hover:bg-brand-gold hover:text-black text-white shrink-0 transition">${escapeHtml(q)}</button>`).join('');
+                recentSearches.slice(0, 4).map(q => `<button onclick="quickSearch('${escapeAttr(q)}')" class="px-2 py-0.5 rounded-full bg-white/10 hover:bg-brand-gold hover:text-white text-white shrink-0 transition">${escapeHtml(q)}</button>`).join('');
         }
 
         function showSearchAutocomplete(q) {
@@ -16556,7 +16640,7 @@
                         <span>Recent Searches</span>
                         <button onclick="recentSearches=[];saveStore('cinevibe_recent_searches',[]);renderRecentSearches();hideSearchAutocomplete();" class="text-rose-400 hover:underline">Clear</button>
                     </div>
-                    <div class="flex flex-wrap gap-1.5">${recentSearches.map(r => `<button onclick="quickSearch('${escapeAttr(r)}')" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-brand-gold hover:text-black text-xs text-white transition">${escapeHtml(r)}</button>`).join('')}</div>
+                    <div class="flex flex-wrap gap-1.5">${recentSearches.map(r => `<button onclick="quickSearch('${escapeAttr(r)}')" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-brand-gold hover:text-white text-xs text-white transition">${escapeHtml(r)}</button>`).join('')}</div>
                 `;
                 box.classList.remove('hidden');
                 return;
@@ -16993,7 +17077,7 @@
             document.getElementById('modalDirector').innerHTML = `<button onclick="filterByTag('${escapeAttr(dirName)}')" class="hover:text-brand-gold underline-offset-2 hover:underline text-left">${escapeHtml(dirName)}</button>`;
             const tags = [...(Array.isArray(m.cast) ? m.cast.slice(0, 3) : []), ...(Array.isArray(m.genres) ? m.genres.slice(0, 3) : [])];
             document.getElementById('modalCastChips').innerHTML = tags.map(t =>
-                `<button onclick="filterByTag('${escapeAttr(t)}')" class="px-2 py-0.5 rounded bg-white/10 hover:bg-brand-gold hover:text-black text-[10px] font-semibold text-white transition">${escapeHtml(t)}</button>`
+                `<button onclick="filterByTag('${escapeAttr(t)}')" class="px-2 py-0.5 rounded bg-white/10 hover:bg-brand-gold hover:text-white text-[10px] font-semibold text-white transition">${escapeHtml(t)}</button>`
             ).join('');
 
             const isSeries = Boolean(m.tv || m.seasons || m.type === 'series' || m.type === 'kdrama' || m.type === 'anime' || ['series', 'kdrama', 'anime'].includes(m.category));
@@ -17119,7 +17203,7 @@
             tabsEl.innerHTML = seasonKeys.map(sk => {
                 const isAct = sk === selectedSeasonKey;
                 const epsCount = (seasonsObj[sk] || []).length;
-                return `<button onclick="selectSeason('${escapeAttr(sk)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition ${isAct ? 'bg-brand-gold text-black' : 'bg-white/5 hover:bg-white/10 text-white border border-white/10'}">Season ${escapeHtml(sk)} (${epsCount})</button>`;
+                return `<button onclick="selectSeason('${escapeAttr(sk)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition ${isAct ? 'bg-brand-gold text-white' : 'bg-white/5 hover:bg-white/10 text-white border border-white/10'}">Season ${escapeHtml(sk)} (${epsCount})</button>`;
             }).join('');
 
             renderSeasonEpisodes(selectedSeasonKey);
@@ -17148,12 +17232,12 @@
                 const epKey = `${selectedMovie?.id || ''}_S${seasonKey}_${ep.label}`;
                 const done = Boolean(watchedEps[epKey]);
                 return `
-                    <button onclick="selectEpisode(${idx})" class="p-2.5 rounded-xl text-left border transition ${isAct ? 'bg-brand-gold text-black border-brand-gold font-extrabold' : 'bg-white/5 hover:bg-white/10 text-white border-white/10'}">
+                    <button onclick="selectEpisode(${idx})" class="p-2.5 rounded-xl text-left border transition ${isAct ? 'bg-brand-gold text-white border-brand-gold font-extrabold' : 'bg-white/5 hover:bg-white/10 text-white border-white/10'}">
                         <div class="flex items-center justify-between gap-1">
                             <span class="text-xs font-bold line-clamp-1">${done ? '✔ ' : ''}${escapeHtml(ep.label)}</span>
                             <span class="text-[9px] px-1.5 py-0.5 rounded ${isAct ? 'bg-black/20 text-black' : 'bg-black/50 text-brand-gold'}">${escapeHtml(bestQ)}</span>
                         </div>
-                        <span class="text-[10px] block mt-0.5 ${isAct ? 'text-black/75' : 'text-brand-muted'}">${ep.variants ? ep.variants.length : 1} quality option(s)</span>
+                        <span class="text-[10px] block mt-0.5 ${isAct ? 'text-white/80' : 'text-brand-muted'}">${ep.variants ? ep.variants.length : 1} quality option(s)</span>
                     </button>
                 `;
             }).join('');
@@ -17231,9 +17315,9 @@
                 const isAct = v === selectedVariantObj;
                 const tag = v.adaptive ? v.s : `${v.s} • Direct`;
                 return `
-                    <button onclick="selectVariant(${idx})" class="px-3 py-1.5 rounded-xl text-left border transition ${isAct ? 'bg-brand-gold text-black border-brand-gold font-extrabold' : 'bg-brand-dark hover:bg-white/10 text-white border-white/10'}">
+                    <button onclick="selectVariant(${idx})" class="px-3 py-1.5 rounded-xl text-left border transition ${isAct ? 'bg-brand-gold text-white border-brand-gold font-extrabold' : 'bg-brand-dark hover:bg-white/10 text-white border-white/10'}">
                         <span class="text-xs font-bold">${escapeHtml(v.q)}</span>
-                        <span class="text-[10px] ml-1 ${isAct ? 'text-black/75' : (v.adaptive ? 'text-amber-300' : 'text-emerald-400')}">${escapeHtml(tag)}</span>
+                        <span class="text-[10px] ml-1 ${isAct ? 'text-white/80' : (v.adaptive ? 'text-[#E50914]' : 'text-emerald-400')}">${escapeHtml(tag)}</span>
                     </button>
                 `;
             }).join('');
@@ -17258,7 +17342,7 @@
             document.querySelectorAll('.mirror-btn').forEach(b => {
                 const isAct = b.dataset.mirror === mode;
                 b.className = isAct
-                    ? 'mirror-btn px-2.5 py-1 rounded-lg bg-brand-gold text-black font-bold'
+                    ? 'mirror-btn px-2.5 py-1 rounded-lg bg-brand-gold text-white font-bold'
                     : 'mirror-btn px-2.5 py-1 rounded-lg bg-white/5 text-white hover:bg-white/10 font-semibold';
             });
             showToast(`Active server switched to: ${mode.toUpperCase()}`);
@@ -17326,6 +17410,18 @@
             }
         }
 
+        let activeTrackKey = '';
+
+        function getActiveTrackKey(movie) {
+            const v = selectedVariantObj;
+            const fid = (v && v.id) || (movie && movie.file_id) || '';
+            if (fid) return fid;
+            if (movie && movie.stream_msg_id && movie.stream_hash) {
+                return `msg_${movie.stream_msg_id}_${movie.stream_hash}`;
+            }
+            return '';
+        }
+
         function openInlinePlayer() {
             if (!selectedMovie) return;
             const wrap = document.getElementById('inlineVideoPlayerWrap');
@@ -17335,14 +17431,31 @@
             const qLabel = selectedVariantObj ? selectedVariantObj.q : 'HD';
             const epLabel = selectedEpisodeObj ? ` • ${selectedEpisodeObj.label}` : '';
             titleEl.innerText = `${selectedMovie.title}${epLabel} (${qLabel})`;
+            activeTrackKey = getActiveTrackKey(selectedMovie);
+
+            // Reset track selectors cleanly before probing file streams
+            const aSel = document.getElementById('inlineAudioSelect');
+            const sSel = document.getElementById('inlineSubSelect');
+            const st = document.getElementById('inlineTrackStatus');
+            if (aSel) aSel.innerHTML = '<option value="">Default Audio</option>';
+            if (sSel) sSel.innerHTML = '<option value="off">Off</option>';
+            if (st) st.innerText = 'Scanning file tracks...';
+            vid.querySelectorAll('track').forEach(t => t.remove());
+
             vid.src = rawSrc;
             wrap.classList.remove('hidden');
 
-            // Resume playback timestamp
+            // Resume playback timestamp & inspect browser-native multi-audio if present
             const progMap = loadStore('cinevibe_video_progress', {});
             const progKey = `${selectedMovie.id}${epLabel}`;
             vid.onloadedmetadata = () => {
                 if (progMap[progKey] && progMap[progKey] > 5) vid.currentTime = progMap[progKey];
+                if (vid.audioTracks && vid.audioTracks.length > 1 && aSel && aSel.options.length <= 1) {
+                    aSel.innerHTML = Array.from(vid.audioTracks).map((t, i) =>
+                        `<option value="native:${i}" ${t.enabled ? 'selected' : ''}>${escapeHtml(t.label || t.language || ('Audio ' + (i + 1)))}</option>`
+                    ).join('');
+                    if (st) st.innerText = `${vid.audioTracks.length} Native Audio`;
+                }
             };
             vid.ontimeupdate = () => {
                 if (vid.currentTime > 5) {
@@ -17353,7 +17466,99 @@
             vid.play().catch(() => {});
             markCurrentEpisodeDone();
             recordContinueWatching(selectedMovie, { lastEp: epLabel, lastQ: qLabel });
+            loadInlineMediaTracks(activeTrackKey);
             wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        async function loadInlineMediaTracks(trackKey) {
+            const aSel = document.getElementById('inlineAudioSelect');
+            const sSel = document.getElementById('inlineSubSelect');
+            const st = document.getElementById('inlineTrackStatus');
+            if (!trackKey) {
+                if (st) st.innerText = 'Standard Stream';
+                return;
+            }
+            try {
+                const ctrl = new AbortController();
+                const timer = setTimeout(() => ctrl.abort(), 14000);
+                const res = await fetch(`${botBaseUrl}/api/media_tracks/${encodeURIComponent(trackKey)}`, { signal: ctrl.signal });
+                clearTimeout(timer);
+                if (!res.ok) throw new Error('Track API HTTP ' + res.status);
+                const data = await res.json();
+                const audios = Array.isArray(data.audio) ? data.audio : [];
+                const subs = Array.isArray(data.subtitles) ? data.subtitles.filter(s => s.text_based !== false) : [];
+                if (audios.length > 0 && aSel) {
+                    aSel.innerHTML = audios.map(a => `<option value="${a.index}">${escapeHtml(a.label)}</option>`).join('');
+                }
+                if (subs.length > 0 && sSel) {
+                    sSel.innerHTML = '<option value="off">Off</option>' + subs.map(s => `<option value="${s.index}">${escapeHtml(s.label)}</option>`).join('');
+                }
+                if (st) st.innerText = `${audios.length || 1} Audio • ${subs.length} Subtitle${subs.length === 1 ? '' : 's'}`;
+            } catch (e) {
+                if (st) st.innerText = '1 Audio • Load SRT/VTT ready';
+            }
+        }
+
+        function switchInlineAudio(val) {
+            const vid = document.getElementById('inlineVideoEl');
+            if (!vid || val === '') return;
+            if (String(val).startsWith('native:') && vid.audioTracks) {
+                const nIdx = parseInt(val.split(':')[1], 10);
+                for (let i = 0; i < vid.audioTracks.length; i++) vid.audioTracks[i].enabled = (i === nIdx);
+                showToast('Switched browser audio track');
+                return;
+            }
+            if (!activeTrackKey) return;
+            const curT = Math.floor(vid.currentTime || 0);
+            const v = selectedVariantObj;
+            const qParam = (v && v.adaptive) ? encodeURIComponent(v.q.toLowerCase()) : 'original';
+            const newSrc = `${botBaseUrl}/stream_q/${encodeURIComponent(activeTrackKey)}?q=${qParam}&a=${encodeURIComponent(val)}&t=${curT}`;
+            vid.src = newSrc;
+            vid.play().catch(() => {});
+            showToast('Switching audio language...');
+        }
+
+        function switchInlineSubtitle(val) {
+            const vid = document.getElementById('inlineVideoEl');
+            if (!vid) return;
+            vid.querySelectorAll('track').forEach(t => t.remove());
+            for (let i = 0; i < vid.textTracks.length; i++) vid.textTracks[i].mode = 'disabled';
+            if (val === 'off') return;
+            if (!activeTrackKey) return;
+            const tr = document.createElement('track');
+            tr.kind = 'subtitles';
+            tr.label = 'Subtitle ' + (Number(val) + 1);
+            tr.srclang = 'en';
+            tr.src = `${botBaseUrl}/api/subtitle/${encodeURIComponent(activeTrackKey)}?sub=${encodeURIComponent(val)}`;
+            tr.default = true;
+            vid.appendChild(tr);
+            setTimeout(() => { if (vid.textTracks[0]) vid.textTracks[0].mode = 'showing'; }, 250);
+            showToast('Embedded subtitle enabled');
+        }
+
+        function loadInlineLocalSub(input) {
+            const file = input && input.files && input.files[0];
+            const vid = document.getElementById('inlineVideoEl');
+            if (!file || !vid) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                let text = String(reader.result || '');
+                if (!text.trim().startsWith('WEBVTT')) {
+                    text = 'WEBVTT\n\n' + text.replace(/\r/g, '').replace(/(\d\d:\d\d:\d\d),(\d\d\d)/g, '$1.$2');
+                }
+                const blobUrl = URL.createObjectURL(new Blob([text], { type: 'text/vtt' }));
+                vid.querySelectorAll('track').forEach(t => t.remove());
+                const tr = document.createElement('track');
+                tr.kind = 'subtitles';
+                tr.label = file.name;
+                tr.srclang = 'en';
+                tr.src = blobUrl;
+                tr.default = true;
+                vid.appendChild(tr);
+                setTimeout(() => { if (vid.textTracks[0]) vid.textTracks[0].mode = 'showing'; }, 150);
+                showToast('Loaded subtitle: ' + file.name);
+            };
+            reader.readAsText(file);
         }
 
         function closeInlinePlayer() {
@@ -17494,7 +17699,7 @@
                                 <div class="font-bold text-white">${escapeHtml(r.title)} (${escapeHtml(r.year || 'Any')})</div>
                                 <div class="text-[10px] text-brand-muted">${escapeHtml(r.type)} • ${escapeHtml(r.language)} • ${escapeHtml(r.quality)}</div>
                             </div>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${fulfilled ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-brand-gold'}">${fulfilled ? '✔ Available' : 'Queued'}</span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${fulfilled ? 'bg-emerald-500/20 text-emerald-400' : 'bg-[#E50914]/15 text-white'}">${fulfilled ? '✔ Available' : 'Queued'}</span>
                         </div>
                     `;
                 }).join('');
@@ -17503,7 +17708,7 @@
                     <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3 text-xs">
                         <p class="text-brand-muted">Export your Watchlist, Watched status, Continue Watching, Notes & Ratings as a JSON backup or restore on another device.</p>
                         <div class="flex flex-wrap gap-2">
-                            <button onclick="exportUserBackup()" class="px-4 py-2 rounded-xl bg-brand-gold text-black font-bold">Export My Data (.json)</button>
+                            <button onclick="exportUserBackup()" class="px-4 py-2 rounded-xl bg-brand-gold text-white font-bold">Export My Data (.json)</button>
                             <label class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer">
                                 Import Backup <input type="file" accept=".json" class="hidden" onchange="importUserBackup(this)">
                             </label>

@@ -4,8 +4,8 @@
   "description": "AI-Powered Movie Discovery, Content Management & Authorized High-Speed Download Ecosystem",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#080808",
-  "theme_color": "#FFC928",
+  "background_color": "#141414",
+  "theme_color": "#E50914",
   "icons": [
     {
       "src": "https://img.icons8.com/fluency/192/cinema-.png",
