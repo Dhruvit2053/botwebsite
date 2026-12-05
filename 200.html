@@ -15647,10 +15647,10 @@
             showToast('Profile avatar locked!');
         }
 
-        const DEFAULT_BOT_URL = 'https://telegram-filter-bot-aq9k.onrender.com';
+        const DEFAULT_BOT_URL = 'https://gave-charming-understood-inclusion.trycloudflare.com';
         const _urlApiOverride = new URLSearchParams(window.location.search).get('api') || new URLSearchParams(window.location.search).get('bot');
         let savedBotUrl = ((_urlApiOverride && /^https?:\/\//i.test(_urlApiOverride.trim())) ? _urlApiOverride.trim() : (localStorage.getItem('cinevibe_bot_url') || '')).trim().replace(/\/+$/, '');
-        if (!savedBotUrl || savedBotUrl.includes('127.0.0.1') || savedBotUrl.includes('localhost') || savedBotUrl === 'https://telegram-filter-bot.onrender.com') {
+        if (!savedBotUrl || savedBotUrl.includes('127.0.0.1') || savedBotUrl.includes('localhost') || savedBotUrl === 'https://telegram-filter-bot.onrender.com' || savedBotUrl === 'https://telegram-filter-bot-aq9k.onrender.com') {
             savedBotUrl = DEFAULT_BOT_URL;
         }
         localStorage.setItem('cinevibe_bot_url', savedBotUrl);
