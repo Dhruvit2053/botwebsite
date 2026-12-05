@@ -1,0 +1,15 @@
+/
+  Cache-Control: no-cache, must-revalidate
+/index.html
+  Cache-Control: no-cache, must-revalidate
+/200.html
+  Cache-Control: no-cache, must-revalidate
+/sw.js
+  Cache-Control: no-cache, must-revalidate
+/catalog.json
+  Cache-Control: no-cache, must-revalidate
+  Access-Control-Allow-Origin: *
+/db_index.json
+  Cache-Control: public, max-age=3600
+  Access-Control-Allow-Origin: *
+

@@ -320,8 +320,8 @@ html_content = f'''<!DOCTYPE html>
                         <i class="fa-solid fa-palette text-sm"></i>
                     </button>
                     
-                    <!-- Classic Netflix Red Smiley Profile Square -->
-                    <button onclick="openModal('settingsModal')" class="w-8 h-8 rounded bg-[#E50914] hover:brightness-110 text-white flex items-center justify-center font-bold text-xs shadow transition" title="Profile & Streamer Settings">
+                    <!-- Classic Netflix Profile Avatar Square (Locked & Customizable) -->
+                    <button id="headerProfileBtn" onclick="openModal('settingsModal')" class="w-8 h-8 rounded bg-[#E50914] hover:brightness-110 text-white flex items-center justify-center font-bold text-xs shadow transition overflow-hidden" title="Profile & Streamer Settings">
                         <i class="fa-regular fa-face-smile text-sm"></i>
                     </button>
                 </div>
@@ -831,7 +831,16 @@ html_content = f'''<!DOCTYPE html>
                             <button onclick="closeInlinePlayer()" class="px-2.5 py-1 rounded bg-[#E50914]/25 hover:bg-[#E50914] text-white text-[11px] font-bold transition">Close</button>
                         </div>
                     </div>
-                    <video id="inlineVideoEl" controls playsinline class="w-full max-h-80 rounded-xl bg-black"></video>
+                    <video id="inlineVideoEl" controls playsinline preload="auto" class="w-full max-h-80 rounded-xl bg-black"></video>
+                    <!-- Inline Stream Status / Recovery Banner -->
+                    <div id="inlinePlayerAlert" class="hidden p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-[11px] text-amber-200 flex flex-wrap items-center justify-between gap-2">
+                        <span id="inlinePlayerAlertText">Buffering or silent audio? Switch to AAC Audio or open Watch Tab.</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="switchInlineAudio(document.getElementById('inlineAudioSelect')?.value || '0')" class="px-2.5 py-1 rounded bg-[#E50914] text-white font-bold">🔊 Fix Audio (AAC)</button>
+                            <button type="button" onclick="triggerStream('stream')" class="px-2.5 py-1 rounded bg-white/15 text-white font-bold">Open Watch Tab</button>
+                            <button type="button" onclick="triggerStream('download')" class="px-2.5 py-1 rounded bg-emerald-600 text-white font-bold">Fast Download</button>
+                        </div>
+                    </div>
                     <!-- Live Audio Language & Subtitle Track Controls -->
                     <div class="flex flex-wrap items-center gap-2 pt-1 text-[11px] bg-[#141414] p-2.5 rounded-xl border border-white/10">
                         <label class="flex items-center gap-1.5 text-gray-300 font-semibold">
@@ -840,6 +849,9 @@ html_content = f'''<!DOCTYPE html>
                                 <option value="">Default Audio</option>
                             </select>
                         </label>
+                        <button type="button" id="inlineFixAudioBtn" onclick="switchInlineAudio(document.getElementById('inlineAudioSelect')?.value || '0')" class="px-2.5 py-1 rounded bg-[#E50914]/90 hover:bg-[#E50914] text-white font-bold transition" title="Fix silent AC3/DTS/EAC3 audio in browser">
+                            🔊 Fix Audio (AAC)
+                        </button>
                         <label class="flex items-center gap-1.5 text-gray-300 font-semibold">
                             <span>💬 Subtitles:</span>
                             <select id="inlineSubSelect" onchange="switchInlineSubtitle(this.value)" class="px-2 py-1 rounded bg-[#222] border border-white/15 text-white font-semibold max-w-[170px]">
@@ -964,6 +976,20 @@ html_content = f'''<!DOCTYPE html>
             </div>
 
             <div class="space-y-3 text-xs">
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-white">👤 Profile Avatar (Locked)</span>
+                        <span class="text-[10px] text-emerald-400 font-semibold">Saved Locally</span>
+                    </div>
+                    <div class="flex flex-wrap gap-2" id="profilePresetPicker">
+                        <button type="button" onclick="selectProfilePreset('smiley')" data-avatar="smiley" class="prof-preset w-9 h-9 rounded-lg bg-[#E50914] text-white flex items-center justify-center border-2 border-transparent" title="Netflix Smiley"><i class="fa-regular fa-face-smile text-base"></i></button>
+                        <button type="button" onclick="selectProfilePreset('crown')" data-avatar="crown" class="prof-preset w-9 h-9 rounded-lg bg-amber-500 text-black flex items-center justify-center border-2 border-transparent" title="VIP Crown"><i class="fa-solid fa-crown text-base"></i></button>
+                        <button type="button" onclick="selectProfilePreset('bolt')" data-avatar="bolt" class="prof-preset w-9 h-9 rounded-lg bg-sky-500 text-white flex items-center justify-center border-2 border-transparent" title="Turbo"><i class="fa-solid fa-bolt text-base"></i></button>
+                        <button type="button" onclick="selectProfilePreset('film')" data-avatar="film" class="prof-preset w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center border-2 border-transparent" title="Cinema"><i class="fa-solid fa-film text-base"></i></button>
+                        <button type="button" onclick="selectProfilePreset('dragon')" data-avatar="dragon" class="prof-preset w-9 h-9 rounded-lg bg-purple-600 text-white flex items-center justify-center border-2 border-transparent" title="Anime"><i class="fa-solid fa-dragon text-base"></i></button>
+                    </div>
+                    <input type="url" id="profileCustomUrlInput" placeholder="Optional custom avatar image URL (leave blank for locked icon)" class="w-full p-2 rounded-lg bg-brand-dark border border-white/10 text-white text-[11px] focus:outline-none focus:border-brand-gold">
+                </div>
                 <div>
                     <label class="block text-brand-muted mb-1 text-[11px]">Cinema Theme:</label>
                     <div class="grid grid-cols-4 gap-1.5">
@@ -974,9 +1000,9 @@ html_content = f'''<!DOCTYPE html>
                     </div>
                 </div>
                 <div>
-                    <label class="block text-brand-muted mb-1 text-[11px]">Cloud Bot Streamer Address:</label>
-                    <input type="text" id="botBaseUrlInput" class="w-full p-2.5 rounded-xl bg-brand-dark border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-brand-gold">
-                    <span class="text-[10px] text-brand-muted">Default: <code>https://telegram-filter-bot-aq9k.onrender.com</code></span>
+                    <label class="block text-brand-muted mb-1 text-[11px]">Cloud Bot Streamer Address (HF Spaces / Cloud):</label>
+                    <input type="text" id="botBaseUrlInput" placeholder="https://your-name-cinevibe.hf.space" class="w-full p-2.5 rounded-xl bg-brand-dark border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-brand-gold">
+                    <span class="text-[10px] text-brand-muted">Tip: Paste your Hugging Face Space URL (<code>https://user-space.hf.space</code>) or pass <code>?api=...</code> in URL</span>
                 </div>
                 <div>
                     <label class="block text-brand-muted mb-1 text-[11px]">Gemini API Key (Optional for AI Search):</label>
@@ -1288,13 +1314,52 @@ html_content = f'''<!DOCTYPE html>
         let userNotes = loadStore('cinevibe_notes', {{}});
         let userRequests = loadStore('cinevibe_requests', []);
         let recentSearches = loadStore('cinevibe_recent_searches', []);
+        let userProfile = loadStore('cinevibe_profile', {{ avatar: 'smiley', customUrl: '' }});
+
+        function renderProfileAvatar() {{
+            const btn = document.getElementById('headerProfileBtn');
+            if (!btn) return;
+            const customUrl = (userProfile && userProfile.customUrl) ? String(userProfile.customUrl).trim() : '';
+            const preset = (userProfile && userProfile.avatar) || 'smiley';
+            const presetMap = {{
+                smiley: {{ bg: '#E50914', color: '#FFFFFF', icon: 'fa-regular fa-face-smile' }},
+                crown: {{ bg: '#F59E0B', color: '#000000', icon: 'fa-solid fa-crown' }},
+                bolt: {{ bg: '#0EA5E9', color: '#FFFFFF', icon: 'fa-solid fa-bolt' }},
+                film: {{ bg: '#059669', color: '#FFFFFF', icon: 'fa-solid fa-film' }},
+                dragon: {{ bg: '#9333EA', color: '#FFFFFF', icon: 'fa-solid fa-dragon' }}
+            }};
+            const cfg = presetMap[preset] || presetMap.smiley;
+            btn.style.backgroundColor = cfg.bg;
+            btn.style.color = cfg.color;
+            if (customUrl && /^https?:\\/\\//i.test(customUrl)) {{
+                btn.innerHTML = `<img src="${{escapeAttr(customUrl)}}" alt="Profile" referrerpolicy="no-referrer" onerror="this.remove();" class="w-full h-full object-cover">`;
+            }} else {{
+                btn.innerHTML = `<i class="${{cfg.icon}} text-sm"></i>`;
+            }}
+            document.querySelectorAll('.prof-preset').forEach(p => {{
+                const act = !customUrl && p.dataset.avatar === preset;
+                p.style.borderColor = act ? '#FFFFFF' : 'transparent';
+            }});
+            const inp = document.getElementById('profileCustomUrlInput');
+            if (inp && document.activeElement !== inp) inp.value = customUrl;
+        }}
+
+        function selectProfilePreset(name) {{
+            userProfile = {{ avatar: name, customUrl: '' }};
+            saveStore('cinevibe_profile', userProfile);
+            const inp = document.getElementById('profileCustomUrlInput');
+            if (inp) inp.value = '';
+            renderProfileAvatar();
+            showToast('Profile avatar locked!');
+        }}
 
         const DEFAULT_BOT_URL = 'https://telegram-filter-bot-aq9k.onrender.com';
-        let savedBotUrl = (localStorage.getItem('cinevibe_bot_url') || '').trim().replace(/\\/+$/, '');
+        const _urlApiOverride = new URLSearchParams(window.location.search).get('api') || new URLSearchParams(window.location.search).get('bot');
+        let savedBotUrl = ((_urlApiOverride && /^https?:\\/\\//i.test(_urlApiOverride.trim())) ? _urlApiOverride.trim() : (localStorage.getItem('cinevibe_bot_url') || '')).trim().replace(/\\/+$/, '');
         if (!savedBotUrl || savedBotUrl.includes('127.0.0.1') || savedBotUrl.includes('localhost') || savedBotUrl === 'https://telegram-filter-bot.onrender.com') {{
             savedBotUrl = DEFAULT_BOT_URL;
-            localStorage.setItem('cinevibe_bot_url', savedBotUrl);
         }}
+        localStorage.setItem('cinevibe_bot_url', savedBotUrl);
         let botBaseUrl = savedBotUrl;
         let geminiApiKey = localStorage.getItem('cinevibe_gemini_key') || '';
 
@@ -1382,6 +1447,15 @@ html_content = f'''<!DOCTYPE html>
             }}).join('');
         }}
 
+        function isValidCatalogEntry(m) {{
+            if (!m || !m.title) return false;
+            const t = String(m.title || '');
+            const fn = String(m.file_name || '');
+            if (/\\b\\d+\\s*(?:s|sec|secs|m|min|mins)\\s+from\\s+\\d+:\\d+/i.test(t) || /\\b\\d+\\s*(?:s|sec|secs|m|min|mins)\\s+from\\s+\\d+:\\d+/i.test(fn)) return false;
+            if (/\\bsample\\b/i.test(fn)) return false;
+            return true;
+        }}
+
         // Auto-Sync Dynamic Catalog from Bot API or updated JSON
         async function autoSyncLiveCatalog() {{
             try {{
@@ -1399,13 +1473,25 @@ html_content = f'''<!DOCTYPE html>
                     const data = await res.json();
                     if (Array.isArray(data) && data.length > 0) {{
                         const localById = new Map(MOVIES_CATALOG.map(m => [m.id, m]));
-                        MOVIES_CATALOG = data.map(remote => {{
+                        const cleaned = data.filter(isValidCatalogEntry).map(remote => {{
                             const local = localById.get(remote.id);
-                            if (!local) return remote;
+                            const remoteHasHttpPoster = typeof remote.poster_url === 'string' && remote.poster_url.startsWith('http');
+                            const remoteHasHttpBg = typeof remote.backdrop_url === 'string' && remote.backdrop_url.startsWith('http');
+                            if (!local) {{
+                                return {{
+                                    ...remote,
+                                    featured: Boolean(remote.featured && remoteHasHttpPoster)
+                                }};
+                            }}
                             const hasRemoteSeasons = remote.seasons && Object.keys(remote.seasons).length > 0;
                             const hasRemoteVariants = Array.isArray(remote.variants) && remote.variants.length > 1;
                             return {{
                                 ...remote,
+                                title: remoteHasHttpPoster ? (remote.title || local.title) : (local.title || remote.title),
+                                overview: remoteHasHttpPoster ? (remote.overview || local.overview) : (local.overview || remote.overview),
+                                poster_url: remoteHasHttpPoster ? remote.poster_url : (local.poster_url || remote.poster_url),
+                                backdrop_url: remoteHasHttpBg ? remote.backdrop_url : (local.backdrop_url || remote.backdrop_url),
+                                featured: Boolean((local.featured || remote.featured) && (remoteHasHttpPoster || (local.poster_url || '').startsWith('http'))),
                                 seasons: hasRemoteSeasons ? remote.seasons : local.seasons,
                                 variants: hasRemoteVariants ? remote.variants : (local.variants || remote.variants),
                                 resolutions: (Array.isArray(remote.resolutions) && remote.resolutions.length > 1) ? remote.resolutions : (local.resolutions || remote.resolutions),
@@ -1415,12 +1501,18 @@ html_content = f'''<!DOCTYPE html>
                                 type: local.type || remote.type
                             }};
                         }});
-                        renderYearPills();
-                        initSlider();
-                        renderSections();
-                        const curQ = document.getElementById('searchInput')?.value?.trim();
-                        if (curQ) handleSearch(curQ);
-                        else if (hasAnyFilterActive()) applyBrowseFilters(false);
+                        // Keep real-poster titles ahead of SVG-only fallback titles so shelves & slider stay crisp
+                        const withPoster = cleaned.filter(x => typeof x.poster_url === 'string' && x.poster_url.startsWith('http'));
+                        const withoutPoster = cleaned.filter(x => !(typeof x.poster_url === 'string' && x.poster_url.startsWith('http')));
+                        if (withPoster.length > 0) {{
+                            MOVIES_CATALOG = [...withPoster, ...withoutPoster];
+                            renderYearPills();
+                            initSlider();
+                            renderSections();
+                            const curQ = document.getElementById('searchInput')?.value?.trim();
+                            if (curQ) handleSearch(curQ);
+                            else if (hasAnyFilterActive()) applyBrowseFilters(false);
+                        }}
                     }}
                 }}
             }} catch (err) {{}}
@@ -1451,6 +1543,7 @@ html_content = f'''<!DOCTYPE html>
             document.getElementById('geminiApiKeyInput').value = geminiApiKey;
 
             applyTheme(activeTheme, false);
+            renderProfileAvatar();
             syncLiteModeUI();
             updateWatchlistBadge();
             renderRecentSearches();
@@ -1640,10 +1733,16 @@ html_content = f'''<!DOCTYPE html>
             window.scrollTo({{ top: 0, behavior: 'smooth' }});
         }}
 
+        function getFeaturedPool() {{
+            let featured = MOVIES_CATALOG.filter(m => m.featured && typeof m.poster_url === 'string' && m.poster_url.startsWith('http'));
+            if (featured.length === 0) featured = MOVIES_CATALOG.filter(m => typeof m.poster_url === 'string' && m.poster_url.startsWith('http')).slice(0, 8);
+            if (featured.length === 0) featured = MOVIES_CATALOG.slice(0, 8);
+            return featured;
+        }}
+
         // Slider Setup
         function initSlider() {{
-            let featured = MOVIES_CATALOG.filter(m => m.featured);
-            if (featured.length === 0) featured = MOVIES_CATALOG.slice(0, 8);
+            const featured = getFeaturedPool();
             if (featured.length === 0) return;
 
             updateSliderContent(0);
@@ -1658,8 +1757,7 @@ html_content = f'''<!DOCTYPE html>
         }}
 
         function updateSliderContent(index) {{
-            let featured = MOVIES_CATALOG.filter(m => m.featured);
-            if (featured.length === 0) featured = MOVIES_CATALOG.slice(0, 8);
+            const featured = getFeaturedPool();
             if (!featured[index]) index = 0;
             if (!featured[index]) return;
             const m = featured[index];
@@ -1682,15 +1780,13 @@ html_content = f'''<!DOCTYPE html>
         }}
 
         function nextSlide() {{
-            let featured = MOVIES_CATALOG.filter(m => m.featured);
-            if (featured.length === 0) featured = MOVIES_CATALOG.slice(0, 8);
+            const featured = getFeaturedPool();
             if (featured.length === 0) return;
             updateSliderContent((currentSlide + 1) % featured.length);
         }}
 
         function prevSlide() {{
-            let featured = MOVIES_CATALOG.filter(m => m.featured);
-            if (featured.length === 0) featured = MOVIES_CATALOG.slice(0, 8);
+            const featured = getFeaturedPool();
             if (featured.length === 0) return;
             updateSliderContent((currentSlide - 1 + featured.length) % featured.length);
         }}
@@ -1717,8 +1813,7 @@ html_content = f'''<!DOCTYPE html>
         }}
 
         function openSliderMovie() {{
-            let featured = MOVIES_CATALOG.filter(m => m.featured);
-            if (featured.length === 0) featured = MOVIES_CATALOG.slice(0, 8);
+            const featured = getFeaturedPool();
             if (featured[currentSlide]) openMovieDetails(featured[currentSlide].id);
         }}
 
@@ -1825,6 +1920,15 @@ html_content = f'''<!DOCTYPE html>
 
         function handleImageError(img) {{
             if (!img) return;
+            const cur = String(img.src || '');
+            if (cur.includes('images.weserv.nl/?url=') && !img.dataset.triedDirect) {{
+                img.dataset.triedDirect = '1';
+                const rawPath = cur.split('images.weserv.nl/?url=')[1];
+                if (rawPath) {{
+                    img.src = rawPath.startsWith('http') ? rawPath : ('https://' + rawPath);
+                    return;
+                }}
+            }}
             img.onerror = null;
             const title = img.dataset.title || img.alt || 'CineVibe';
             const year = img.dataset.year || 'CineVibe';
@@ -2684,12 +2788,12 @@ html_content = f'''<!DOCTYPE html>
             saveStore('cinevibe_watched', userWatched);
         }}
 
-        function recordContinueWatching(m, extra = {{}}) {{
+        function recordContinueWatching(m, extra = {{}}, rerender = true) {{
             if (!m || !m.id) return;
             const snap = {{ ...compactSnapshot(m), ...extra, ts: Date.now() }};
             userContinue = [snap, ...userContinue.filter(x => x.id !== m.id)].slice(0, 20);
             saveStore('cinevibe_continue', userContinue);
-            renderSections();
+            if (rerender) renderSections();
         }}
 
         function recordDownloadLog(m, qLabel, epLabel) {{
@@ -2800,7 +2904,7 @@ html_content = f'''<!DOCTYPE html>
 
             syncModalToolbarUI();
             renderSimilarMovies(m);
-            recordContinueWatching(m);
+            recordContinueWatching(m, {{}}, false);
             openModal('movieDetailsModal');
             fetchLiveTitleFiles(m, isSeries);
         }}
@@ -3118,6 +3222,8 @@ html_content = f'''<!DOCTYPE html>
 
         let activeTrackKey = '';
         let inlineTracksProbedFor = '';
+        let inlineUsingCompatAudio = false;
+        let inlineStallTimer = null;
 
         function getActiveTrackKey(movie) {{
             const v = selectedVariantObj;
@@ -3129,17 +3235,36 @@ html_content = f'''<!DOCTYPE html>
             return '';
         }}
 
+        function _needsAudioCompatFromName(fn) {{
+            return /\\b(ac3|eac3|e-?ac-?3|ddp|dd\\s*5|dts|truehd|atmos|flac)\\b/i.test(String(fn || ''));
+        }}
+
         function openInlinePlayer() {{
             if (!selectedMovie) return;
             const wrap = document.getElementById('inlineVideoPlayerWrap');
             const vid = document.getElementById('inlineVideoEl');
             const titleEl = document.getElementById('inlinePlayerTitle');
-            const rawSrc = buildStreamUrl(selectedMovie, 'raw');
-            const qLabel = selectedVariantObj ? selectedVariantObj.q : 'HD';
-            const epLabel = selectedEpisodeObj ? ` • ${{selectedEpisodeObj.label}}` : '';
-            titleEl.innerText = `${{selectedMovie.title}}${{epLabel}} (${{qLabel}})`;
+            const alertBox = document.getElementById('inlinePlayerAlert');
+            const fixBtn = document.getElementById('inlineFixAudioBtn');
+            const v = selectedVariantObj;
+            const rawFn = (v && v.fn) || selectedMovie.file_name || '';
             activeTrackKey = getActiveTrackKey(selectedMovie);
             inlineTracksProbedFor = '';
+            inlineUsingCompatAudio = false;
+            if (alertBox) alertBox.classList.add('hidden');
+            if (inlineStallTimer) {{ clearTimeout(inlineStallTimer); inlineStallTimer = null; }}
+
+            let rawSrc = buildStreamUrl(selectedMovie, 'raw');
+            if (activeTrackKey && _needsAudioCompatFromName(rawFn) && !(v && v.adaptive) && activeMirrorMode !== 'direct') {{
+                rawSrc = `${{botBaseUrl}}/stream_q/${{encodeURIComponent(activeTrackKey)}}?q=original&a=0`;
+                inlineUsingCompatAudio = true;
+            }} else if (v && v.adaptive) {{
+                inlineUsingCompatAudio = true;
+            }}
+
+            const qLabel = v ? v.q : 'HD';
+            const epLabel = selectedEpisodeObj ? ` • ${{selectedEpisodeObj.label}}` : '';
+            titleEl.innerText = `${{selectedMovie.title}}${{epLabel}} (${{qLabel}})`;
 
             // Reset track selectors cleanly before probing file streams
             const aSel = document.getElementById('inlineAudioSelect');
@@ -3153,10 +3278,13 @@ html_content = f'''<!DOCTYPE html>
                 sSel.innerHTML = '<option value="off">Off</option>';
                 sSel.onfocus = () => loadInlineMediaTracks(activeTrackKey);
             }}
-            if (st) st.innerText = 'Fast streaming...';
+            if (fixBtn) fixBtn.innerText = inlineUsingCompatAudio ? '🔊 AAC Audio Active' : '🔊 Fix Audio (AAC)';
+            if (st) st.innerText = inlineUsingCompatAudio ? 'AAC Audio Ready...' : 'Fast streaming...';
             vid.querySelectorAll('track').forEach(t => t.remove());
 
+            vid.pause();
             vid.src = rawSrc;
+            vid.load();
             wrap.classList.remove('hidden');
 
             // Resume playback timestamp & inspect browser-native multi-audio if present
@@ -3174,8 +3302,29 @@ html_content = f'''<!DOCTYPE html>
             // Defer track probing until AFTER playback starts smoothly so startup speed stays 100% max
             const tKeyForClosure = activeTrackKey;
             vid.onplaying = () => {{
+                if (inlineStallTimer) {{ clearTimeout(inlineStallTimer); inlineStallTimer = null; }}
+                if (alertBox) alertBox.classList.add('hidden');
                 vid.onplaying = null;
-                setTimeout(() => loadInlineMediaTracks(tKeyForClosure), 1200);
+                setTimeout(() => loadInlineMediaTracks(tKeyForClosure), 900);
+                setTimeout(() => {{
+                    if (!inlineUsingCompatAudio && activeTrackKey && !vid.paused && vid.currentTime > 1.5 && typeof vid.webkitAudioDecodedByteCount === 'number' && vid.webkitAudioDecodedByteCount === 0) {{
+                        switchInlineAudio('0', true);
+                    }}
+                }}, 3000);
+            }};
+            vid.onwaiting = () => {{
+                if (inlineStallTimer) clearTimeout(inlineStallTimer);
+                inlineStallTimer = setTimeout(() => {{
+                    if (alertBox) alertBox.classList.remove('hidden');
+                }}, 12000);
+            }};
+            vid.onerror = () => {{
+                if (alertBox) alertBox.classList.remove('hidden');
+                if (!inlineUsingCompatAudio && activeTrackKey) {{
+                    switchInlineAudio('0', true);
+                }} else {{
+                    showToast('Playback stalled — try Watch Player Tab or Fast Download.', true);
+                }}
             }};
             setTimeout(() => loadInlineMediaTracks(tKeyForClosure), 4500);
             vid.ontimeupdate = () => {{
@@ -3186,7 +3335,7 @@ html_content = f'''<!DOCTYPE html>
             }};
             vid.play().catch(() => {{}});
             markCurrentEpisodeDone();
-            recordContinueWatching(selectedMovie, {{ lastEp: epLabel, lastQ: qLabel }});
+            recordContinueWatching(selectedMovie, {{ lastEp: epLabel, lastQ: qLabel }}, false);
             wrap.scrollIntoView({{ behavior: 'smooth', block: 'center' }});
         }}
 
@@ -3202,7 +3351,7 @@ html_content = f'''<!DOCTYPE html>
             }}
             try {{
                 const ctrl = new AbortController();
-                const timer = setTimeout(() => ctrl.abort(), 14000);
+                const timer = setTimeout(() => ctrl.abort(), 16000);
                 const res = await fetch(`${{botBaseUrl}}/api/media_tracks/${{encodeURIComponent(trackKey)}}`, {{ signal: ctrl.signal }});
                 clearTimeout(timer);
                 if (!res.ok) throw new Error('Track API HTTP ' + res.status);
@@ -3216,12 +3365,15 @@ html_content = f'''<!DOCTYPE html>
                     sSel.innerHTML = '<option value="off">Off</option>' + subs.map(s => `<option value="${{s.index}}">${{escapeHtml(s.label)}}</option>`).join('');
                 }}
                 if (st) st.innerText = `${{audios.length || 1}} Audio • ${{subs.length}} Subtitle${{subs.length === 1 ? '' : 's'}}`;
+                if (data.needs_audio_transcode && !inlineUsingCompatAudio && activeTrackKey === trackKey) {{
+                    switchInlineAudio(audios[0] ? String(audios[0].index) : '0', true);
+                }}
             }} catch (e) {{
                 if (st) st.innerText = '1 Audio • Load SRT/VTT ready';
             }}
         }}
 
-        function switchInlineAudio(val) {{
+        function switchInlineAudio(val, autoSwitched = false) {{
             const vid = document.getElementById('inlineVideoEl');
             if (!vid || val === '') return;
             if (String(val).startsWith('native:') && vid.audioTracks) {{
@@ -3231,13 +3383,18 @@ html_content = f'''<!DOCTYPE html>
                 return;
             }}
             if (!activeTrackKey) return;
+            inlineUsingCompatAudio = true;
+            const fixBtn = document.getElementById('inlineFixAudioBtn');
+            if (fixBtn) fixBtn.innerText = '🔊 AAC Audio Active';
             const curT = Math.floor(vid.currentTime || 0);
             const v = selectedVariantObj;
             const qParam = (v && v.adaptive) ? encodeURIComponent(v.q.toLowerCase()) : 'original';
             const newSrc = `${{botBaseUrl}}/stream_q/${{encodeURIComponent(activeTrackKey)}}?q=${{qParam}}&a=${{encodeURIComponent(val)}}&t=${{curT}}`;
+            vid.pause();
             vid.src = newSrc;
+            vid.load();
             vid.play().catch(() => {{}});
-            showToast('Switching audio language...');
+            showToast(autoSwitched ? 'Enabling browser-compatible AAC audio...' : 'Switching audio language...');
         }}
 
         async function switchInlineSubtitle(val) {{
@@ -3692,11 +3849,18 @@ html_content = f'''<!DOCTYPE html>
             const urlChanged = newUrl !== botBaseUrl;
             botBaseUrl = newUrl;
             geminiApiKey = document.getElementById('geminiApiKeyInput').value.trim();
+            const customAvatarUrl = (document.getElementById('profileCustomUrlInput')?.value || '').trim();
+            userProfile = {{
+                avatar: (userProfile && userProfile.avatar) || 'smiley',
+                customUrl: /^https?:\\/\\//i.test(customAvatarUrl) ? customAvatarUrl : ''
+            }};
+            saveStore('cinevibe_profile', userProfile);
+            renderProfileAvatar();
 
             localStorage.setItem('cinevibe_bot_url', botBaseUrl);
             localStorage.setItem('cinevibe_gemini_key', geminiApiKey);
 
-            showToast("Stream engine settings saved!");
+            showToast("Profile & stream engine settings saved!");
             closeModal('settingsModal');
             if (urlChanged) {{
                 autoSyncLiveCatalog();
