@@ -29,7 +29,7 @@ DATABASE_NAME=Dhruvitnew
 COLLECTION_NAME=Dhruvitnew
 LOG_CHANNEL=-1002671004694
 PORT=8080
-URL=https://cinevibe.onrender.com
+URL=https://your-backend-host.example
 CINEVIBE_JWT_SECRET=super_secret_cryptographic_key_here
 ```
 
