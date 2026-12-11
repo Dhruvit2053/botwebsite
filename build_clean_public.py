@@ -1354,6 +1354,7 @@ html_content = f'''<!DOCTYPE html>
         }}
 
         const DEFAULT_BOT_URL = 'https://gave-charming-understood-inclusion.trycloudflare.com';
+        const CINEVIBE_CONFIG_ENDPOINT = 'https://cinevibe-config.dhruvitsarvaiya2003.workers.dev/backend';
         const _urlApiOverride = new URLSearchParams(window.location.search).get('api') || new URLSearchParams(window.location.search).get('bot');
         let savedBotUrl = ((_urlApiOverride && /^https?:\\/\\//i.test(_urlApiOverride.trim())) ? _urlApiOverride.trim() : (localStorage.getItem('cinevibe_bot_url') || '')).trim().replace(/\\/+$/, '');
         if (!savedBotUrl || savedBotUrl.includes('127.0.0.1') || savedBotUrl.includes('localhost') || savedBotUrl.includes('.onrender.com')) {{
@@ -1362,6 +1363,25 @@ html_content = f'''<!DOCTYPE html>
         localStorage.setItem('cinevibe_bot_url', savedBotUrl);
         let botBaseUrl = savedBotUrl;
         let geminiApiKey = localStorage.getItem('cinevibe_gemini_key') || '';
+
+        async function refreshDynamicBackendUrl() {{
+            if (_urlApiOverride) return;
+            try {{
+                const resp = await fetch(CINEVIBE_CONFIG_ENDPOINT, {{ cache: 'no-store' }});
+                if (!resp.ok) return;
+                const data = await resp.json();
+                const remoteUrl = String((data && data.url) || '').trim().replace(/\\/+$/, '');
+                if (/^https?:\\/\\//i.test(remoteUrl) && remoteUrl !== botBaseUrl) {{
+                    botBaseUrl = remoteUrl;
+                    localStorage.setItem('cinevibe_bot_url', botBaseUrl);
+                    const inp = document.getElementById('botBaseUrlInput');
+                    if (inp) inp.value = botBaseUrl;
+                    checkConnectionHint();
+                    autoSyncLiveCatalog();
+                    checkStreamerHealth(false);
+                }}
+            }} catch (e) {{}}
+        }}
 
         function escapeHtml(str) {{
             return String(str ?? '')
@@ -1628,6 +1648,7 @@ html_content = f'''<!DOCTYPE html>
             autoSyncLiveCatalog();
             loadFullDatabaseIndex();
             checkStreamerHealth(false);
+            refreshDynamicBackendUrl();
 
             // Handle deep-link URL params (?cat=..., ?q=..., ?movie=...)
             if (urlParams.get('cat')) setCategory(urlParams.get('cat'));

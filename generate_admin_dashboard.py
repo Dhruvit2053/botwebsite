@@ -845,12 +845,28 @@ admin_html = f'''<!DOCTYPE html>
         let tmdbToken = localStorage.getItem('cinevibe_tmdb_token') || TMDB_DEFAULT_TOKEN;
         let geminiKey = localStorage.getItem('cinevibe_gemini_key') || '';
         const DEFAULT_BOT_URL = 'https://gave-charming-understood-inclusion.trycloudflare.com';
+        const CINEVIBE_CONFIG_ENDPOINT = 'https://cinevibe-config.dhruvitsarvaiya2003.workers.dev/backend';
         let savedBotUrl = (localStorage.getItem('cinevibe_bot_url') || '').trim().replace(/\\/+$/, '');
         if (!savedBotUrl || savedBotUrl.includes('127.0.0.1') || savedBotUrl.includes('localhost') || savedBotUrl.includes('.onrender.com')) {{
             savedBotUrl = DEFAULT_BOT_URL;
             localStorage.setItem('cinevibe_bot_url', savedBotUrl);
         }}
         let botUrl = savedBotUrl;
+
+        async function refreshAdminBackendUrl() {{
+            try {{
+                const resp = await fetch(CINEVIBE_CONFIG_ENDPOINT, {{ cache: 'no-store' }});
+                if (!resp.ok) return;
+                const data = await resp.json();
+                const remoteUrl = String((data && data.url) || '').trim().replace(/\\/+$/, '');
+                if (/^https?:\\/\\//i.test(remoteUrl) && remoteUrl !== botUrl) {{
+                    botUrl = remoteUrl;
+                    localStorage.setItem('cinevibe_bot_url', botUrl);
+                    const inp = document.getElementById('cfgBotUrl');
+                    if (inp) inp.value = botUrl;
+                }}
+            }} catch (e) {{}}
+        }}
         let currentMirror = localStorage.getItem('cinevibe_active_mirror') || 'https://cinevibe-cinema.surge.sh';
 
         // Security Vault State
@@ -883,6 +899,7 @@ admin_html = f'''<!DOCTYPE html>
             document.getElementById('cfgGeminiKey').value = geminiKey;
             document.getElementById('cfgBotUrl').value = botUrl;
             document.getElementById('currentMirrorDisplay').innerText = currentMirror;
+            refreshAdminBackendUrl();
 
             updateMetrics();
             renderOverviewGrid();
